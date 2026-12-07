@@ -1,0 +1,9 @@
+direction,airport,trips,trips_pct,fare_median,distance_median,ratecode_jfk_pct,fare_52_pct
+pickup,EWR,37,0,40.5,12.4,2.7,2.7
+pickup,JFK,444754,2.057,52,17.6,57.3,57.67
+pickup,LGA,517944,2.396,30.5,9.7,0.06,0.16
+pickup,none,20654489,95.546,9,1.6,0.75,0.76
+dropoff,EWR,30092,0.139,67,17.5,0.1,0.31
+dropoff,JFK,166898,0.772,52,17.29,84.17,84.26
+dropoff,LGA,240336,1.112,31,10,0.12,0.18
+dropoff,none,21179898,97.977,9,1.63,1.28,1.29

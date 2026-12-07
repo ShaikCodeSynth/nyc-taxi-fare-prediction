@@ -1,0 +1,11 @@
+scope,column,rows,missing,earliest,latest,outside_file_month,outside_file_month_pct
+yellow_tripdata_2015-01.csv,tpep_pickup_datetime,12748986,0,2015-01-01 00:00:00,2015-01-31 23:59:59,0,0
+yellow_tripdata_2016-01.csv,tpep_pickup_datetime,10906858,0,2016-01-01 00:00:00,2016-01-31 23:59:59,0,0
+yellow_tripdata_2016-02.csv,tpep_pickup_datetime,11382049,0,2016-02-01 00:00:00,2016-02-29 23:59:58,0,0
+yellow_tripdata_2016-03.csv,tpep_pickup_datetime,12210952,0,2016-03-01 00:00:00,2016-03-31 23:59:59,0,0
+ALL,tpep_pickup_datetime,47248845,0,2015-01-01 00:00:00,2016-03-31 23:59:59,0,0
+yellow_tripdata_2015-01.csv,tpep_dropoff_datetime,12748986,0,2015-01-01 00:00:00,2016-02-02 16:30:52,6789,0.0532513
+yellow_tripdata_2016-01.csv,tpep_dropoff_datetime,10906858,0,2016-01-01 00:00:00,2016-03-28 12:54:26,2373,0.021757
+yellow_tripdata_2016-02.csv,tpep_dropoff_datetime,11382049,0,2015-02-07 15:35:25,2016-06-26 11:55:57,2495,0.0219205
+yellow_tripdata_2016-03.csv,tpep_dropoff_datetime,12210952,0,2016-02-25 09:45:01,2016-06-29 15:58:16,4949,0.0405292
+ALL,tpep_dropoff_datetime,47248845,0,2015-01-01 00:00:00,2016-06-29 15:58:16,16606,0.0351458

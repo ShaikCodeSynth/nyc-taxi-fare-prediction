@@ -1,0 +1,5 @@
+source_file,output_file,csv_rows,parquet_rows,rows_match,csv_gb,parquet_gb,compression_ratio,seconds
+yellow_tripdata_2015-01.csv,yellow_tripdata_2015-01.parquet,12748986,12748986,True,1.850,0.251,0.135,7.7
+yellow_tripdata_2016-01.csv,yellow_tripdata_2016-01.parquet,10906858,10906858,True,1.591,0.199,0.125,5.8
+yellow_tripdata_2016-02.csv,yellow_tripdata_2016-02.parquet,11382049,11382049,True,1.661,0.206,0.124,6.0
+yellow_tripdata_2016-03.csv,yellow_tripdata_2016-03.parquet,12210952,12210952,True,1.783,0.223,0.125,6.4

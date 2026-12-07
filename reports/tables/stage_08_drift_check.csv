@@ -1,0 +1,3 @@
+role,rows_test,rows_drift,mae_test,mae_drift,mae_drift_ci95,mae_increase,within_band_test,within_band_drift,limit,passed
+selected,11845326,1000000,1.18939,1.19447,0.00390331,0.00426924,0.895222,0.89776,0.2,True
+baseline,11845326,1000000,2.10029,1.96137,0.00477777,-0.0661457,0.74805,0.773047,0.2,

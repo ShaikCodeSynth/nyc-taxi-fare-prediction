@@ -1,0 +1,17 @@
+month,reference_month,check,scope,value,reference,limit,level
+January 2015,March 2016,input_psi,haversine_miles,0.00285703,,"warning > 0.1, alert > 0.25",ok
+January 2015,March 2016,input_psi,hour,0.00248287,,"warning > 0.1, alert > 0.25",ok
+January 2015,March 2016,input_psi,day_of_week,0.0431141,,"warning > 0.1, alert > 0.25",ok
+January 2015,March 2016,input_psi,trip_group,0.00227277,,"warning > 0.1, alert > 0.25",ok
+January 2015,March 2016,mae_increase,all,0.00426924,0,alert > +20%,ok
+January 2015,March 2016,within_band_rate,all,0.89776,0.895222,alert < 80%,ok
+January 2015,March 2016,large_over_estimate_rate,all,0.005117,0.002127,alert > 5%,ok
+January 2015,March 2016,large_under_estimate_rate,all,0.021454,0.0282845,alert > 5%,ok
+January 2015,March 2016,group_within_band_drop,normal,-0.00189928,0.904415,warning > 5% points,ok
+January 2015,March 2016,group_within_band_drop,JFK,0.0208029,0.877681,warning > 5% points,ok
+January 2015,March 2016,group_within_band_drop,LGA,0.0153279,0.694217,warning > 5% points,ok
+January 2015,March 2016,group_within_band_drop,EWR,0.0285268,0.511835,warning > 5% points,ok
+January 2015,March 2016,range_coverage,EWR,0.758725,0.802697,warning < 70%,ok
+January 2015,March 2016,range_coverage,LGA,0.731817,0.786932,warning < 70%,ok
+January 2015,March 2016,range_coverage,normal,0.745505,0.791491,warning < 70%,ok
+January 2015,March 2016,no_quote_share,all,0.004972,0.00288882,warning > 2x reference,ok

@@ -1,0 +1,35 @@
+# ---- Environment ----
+ds_env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# ---- Data (too large for Git) ----
+data/raw/*
+data/interim/*
+data/processed/*
+data/features/*
+data/quarantine/*
+data/predictions/*
+!data/**/.gitkeep
+*.csv
+*.parquet
+*.zip
+# small result tables linked from the README and the reports (~50 KB in all)
+!reports/tables/*.csv
+
+# ---- Models & outputs ----
+# LightGBM model files are 98-229 MB (GitHub limit: 100 MB): rebuild with setup step 13.
+# The small JSON records (selection, test result, price ranges, baseline) are kept.
+models/*
+!models/.gitkeep
+!models/*.json
+logs/*
+!logs/.gitkeep
+
+# ---- Editor / OS ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

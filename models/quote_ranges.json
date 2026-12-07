@@ -1,0 +1,39 @@
+{
+  "model": "lightgbm_huber",
+  "source": "validation week 2016-02-23 to 2016-02-29",
+  "quantiles": [
+    0.1,
+    0.9
+  ],
+  "seed": 42,
+  "groups": {
+    "normal": {
+      "trips": 20000,
+      "low_offset": -1.103956403017551,
+      "high_offset": 2.1749364001607128,
+      "error_p10": -2.1749364001607128,
+      "error_p90": 1.103956403017551,
+      "coverage": 0.8,
+      "within_band_rate": 0.9048
+    },
+    "LGA": {
+      "trips": 20000,
+      "low_offset": -2.1755149794364925,
+      "high_offset": 5.236959616708128,
+      "error_p10": -5.236959616708128,
+      "error_p90": 2.1755149794364925,
+      "coverage": 0.8,
+      "within_band_rate": 0.7062
+    },
+    "EWR": {
+      "trips": 3807,
+      "low_offset": -3.927043323506874,
+      "high_offset": 7.502089452274194,
+      "error_p10": -7.502089452274194,
+      "error_p90": 3.927043323506874,
+      "coverage": 0.7998423955870765,
+      "within_band_rate": 0.5253480430785396
+    }
+  },
+  "created_at": "2026-12-07 19:45:50"
+}

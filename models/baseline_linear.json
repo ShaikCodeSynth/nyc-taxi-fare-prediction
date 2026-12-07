@@ -1,0 +1,6 @@
+{
+  "feature": "haversine_miles",
+  "intercept": 4.1292404429087775,
+  "slope": 3.9227824674901877,
+  "rows_fitted": 18898552
+}

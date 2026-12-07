@@ -1,0 +1,46 @@
+scope,rule_id,name,rows,violations,violation_pct,description
+yellow_tripdata_2015-01.csv,DQ-01,coordinates_outside_nyc,12748986,270958,2.12533,"Pickup or dropoff outside lat 40.5..41.0, lon -74.3..-73.7"
+yellow_tripdata_2015-01.csv,DQ-02,fare_out_of_range,12748986,10161,0.0797005,fare_amount not between $2.50 and $250.00
+yellow_tripdata_2015-01.csv,DQ-03,passenger_count_out_of_range,12748986,6595,0.0517296,passenger_count not between 1 and 6
+yellow_tripdata_2015-01.csv,DQ-04,duration_out_of_range,12748986,113856,0.893059,Trip duration not between 1 and 180 minutes (includes dropoff before pickup)
+yellow_tripdata_2015-01.csv,DQ-05,distance_out_of_range,12748986,79537,0.623869,trip_distance not > 0 and <= 100 miles
+yellow_tripdata_2015-01.csv,DQ-06,excluded_payment_type,12748986,50604,0.396926,"payment_type is one of 3, 4, 6 (No charge, Dispute, Voided)"
+yellow_tripdata_2015-01.csv,DQ-07,pickup_outside_file_month,12748986,0,0,Pickup date not inside the month of its source file
+yellow_tripdata_2015-01.csv,DQ-09,ratecode_not_predictable,12748986,37403,0.29338,"RatecodeID not one of 1, 2, 3, 4, 6 (5 Negotiated and unknown codes)"
+yellow_tripdata_2015-01.csv,ANY,any_rule,12748986,416482,3.26679,Rows breaking at least one of the rules above
+yellow_tripdata_2016-01.csv,DQ-01,coordinates_outside_nyc,10906858,193314,1.77241,"Pickup or dropoff outside lat 40.5..41.0, lon -74.3..-73.7"
+yellow_tripdata_2016-01.csv,DQ-02,fare_out_of_range,10906858,9604,0.0880547,fare_amount not between $2.50 and $250.00
+yellow_tripdata_2016-01.csv,DQ-03,passenger_count_out_of_range,10906858,591,0.00541861,passenger_count not between 1 and 6
+yellow_tripdata_2016-01.csv,DQ-04,duration_out_of_range,10906858,104450,0.957654,Trip duration not between 1 and 180 minutes (includes dropoff before pickup)
+yellow_tripdata_2016-01.csv,DQ-05,distance_out_of_range,10906858,64150,0.588162,trip_distance not > 0 and <= 100 miles
+yellow_tripdata_2016-01.csv,DQ-06,excluded_payment_type,10906858,51730,0.474289,"payment_type is one of 3, 4, 6 (No charge, Dispute, Voided)"
+yellow_tripdata_2016-01.csv,DQ-07,pickup_outside_file_month,10906858,0,0,Pickup date not inside the month of its source file
+yellow_tripdata_2016-01.csv,DQ-09,ratecode_not_predictable,10906858,33904,0.31085,"RatecodeID not one of 1, 2, 3, 4, 6 (5 Negotiated and unknown codes)"
+yellow_tripdata_2016-01.csv,ANY,any_rule,10906858,328945,3.01595,Rows breaking at least one of the rules above
+yellow_tripdata_2016-02.csv,DQ-01,coordinates_outside_nyc,11382049,200017,1.7573,"Pickup or dropoff outside lat 40.5..41.0, lon -74.3..-73.7"
+yellow_tripdata_2016-02.csv,DQ-02,fare_out_of_range,11382049,10076,0.0885254,fare_amount not between $2.50 and $250.00
+yellow_tripdata_2016-02.csv,DQ-03,passenger_count_out_of_range,11382049,577,0.00506939,passenger_count not between 1 and 6
+yellow_tripdata_2016-02.csv,DQ-04,duration_out_of_range,11382049,107594,0.945296,Trip duration not between 1 and 180 minutes (includes dropoff before pickup)
+yellow_tripdata_2016-02.csv,DQ-05,distance_out_of_range,11382049,67786,0.595552,trip_distance not > 0 and <= 100 miles
+yellow_tripdata_2016-02.csv,DQ-06,excluded_payment_type,11382049,54655,0.480186,"payment_type is one of 3, 4, 6 (No charge, Dispute, Voided)"
+yellow_tripdata_2016-02.csv,DQ-07,pickup_outside_file_month,11382049,0,0,Pickup date not inside the month of its source file
+yellow_tripdata_2016-02.csv,DQ-09,ratecode_not_predictable,11382049,33168,0.291406,"RatecodeID not one of 1, 2, 3, 4, 6 (5 Negotiated and unknown codes)"
+yellow_tripdata_2016-02.csv,ANY,any_rule,11382049,342738,3.01122,Rows breaking at least one of the rules above
+yellow_tripdata_2016-03.csv,DQ-01,coordinates_outside_nyc,12210952,206595,1.69188,"Pickup or dropoff outside lat 40.5..41.0, lon -74.3..-73.7"
+yellow_tripdata_2016-03.csv,DQ-02,fare_out_of_range,12210952,11057,0.0905499,fare_amount not between $2.50 and $250.00
+yellow_tripdata_2016-03.csv,DQ-03,passenger_count_out_of_range,12210952,678,0.00555239,passenger_count not between 1 and 6
+yellow_tripdata_2016-03.csv,DQ-04,duration_out_of_range,12210952,117635,0.963357,Trip duration not between 1 and 180 minutes (includes dropoff before pickup)
+yellow_tripdata_2016-03.csv,DQ-05,distance_out_of_range,12210952,71225,0.583288,trip_distance not > 0 and <= 100 miles
+yellow_tripdata_2016-03.csv,DQ-06,excluded_payment_type,12210952,63153,0.517183,"payment_type is one of 3, 4, 6 (No charge, Dispute, Voided)"
+yellow_tripdata_2016-03.csv,DQ-07,pickup_outside_file_month,12210952,0,0,Pickup date not inside the month of its source file
+yellow_tripdata_2016-03.csv,DQ-09,ratecode_not_predictable,12210952,37244,0.305005,"RatecodeID not one of 1, 2, 3, 4, 6 (5 Negotiated and unknown codes)"
+yellow_tripdata_2016-03.csv,ANY,any_rule,12210952,365626,2.99425,Rows breaking at least one of the rules above
+ALL,DQ-01,coordinates_outside_nyc,47248845,870884,1.84319,"Pickup or dropoff outside lat 40.5..41.0, lon -74.3..-73.7"
+ALL,DQ-02,fare_out_of_range,47248845,40898,0.0865587,fare_amount not between $2.50 and $250.00
+ALL,DQ-03,passenger_count_out_of_range,47248845,8441,0.017865,passenger_count not between 1 and 6
+ALL,DQ-04,duration_out_of_range,47248845,443535,0.938721,Trip duration not between 1 and 180 minutes (includes dropoff before pickup)
+ALL,DQ-05,distance_out_of_range,47248845,282698,0.598317,trip_distance not > 0 and <= 100 miles
+ALL,DQ-06,excluded_payment_type,47248845,220142,0.46592,"payment_type is one of 3, 4, 6 (No charge, Dispute, Voided)"
+ALL,DQ-07,pickup_outside_file_month,47248845,0,0,Pickup date not inside the month of its source file
+ALL,DQ-09,ratecode_not_predictable,47248845,141719,0.299942,"RatecodeID not one of 1, 2, 3, 4, 6 (5 Negotiated and unknown codes)"
+ALL,ANY,any_rule,47248845,1453791,3.07688,Rows breaking at least one of the rules above

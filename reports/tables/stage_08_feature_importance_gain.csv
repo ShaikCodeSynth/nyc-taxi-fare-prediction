@@ -1,0 +1,15 @@
+feature,gain,splits,gain_pct
+haversine_miles,5.3225e+08,308715,82.8532
+pickup_longitude,2.284e+07,453759,3.55541
+dropoff_longitude,2.2451e+07,439746,3.49485
+dropoff_latitude,2.23455e+07,430056,3.47843
+pickup_latitude,1.69791e+07,447800,2.64307
+hour,1.23009e+07,284275,1.91483
+day_of_week,5.58434e+06,158255,0.86929
+dropoff_ewr,2.6521e+06,1751,0.412841
+pickup_jfk,1.69893e+06,1669,0.264466
+pickup_lga,1.10742e+06,4751,0.172388
+dropoff_jfk,990217,2231,0.154143
+dropoff_lga,642849,2548,0.10007
+is_weekend,559010,4444,0.0870188
+pickup_ewr,0,0,0

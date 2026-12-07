@@ -1,0 +1,39 @@
+{
+  "model": "lightgbm_huber",
+  "objective": "huber",
+  "file": "models/lightgbm_huber.txt",
+  "trees": 10000,
+  "selected_by": "lowest validation mae",
+  "validation": {
+    "start_date": "2016-02-23",
+    "end_date": "2016-02-29"
+  },
+  "validation_metrics": {
+    "rows": 2718672,
+    "mae": 1.1699092566760458,
+    "rmse": 2.3499735824701804,
+    "median_ae": 0.6570454307906184,
+    "r2": 0.9423009713624949,
+    "within_band_rate": 0.8972193041308404,
+    "large_over_estimate_rate": 0.0020789561962605272,
+    "large_under_estimate_rate": 0.0282446723988771
+  },
+  "features": [
+    "pickup_longitude",
+    "pickup_latitude",
+    "dropoff_longitude",
+    "dropoff_latitude",
+    "haversine_miles",
+    "hour",
+    "day_of_week",
+    "is_weekend",
+    "pickup_jfk",
+    "pickup_lga",
+    "pickup_ewr",
+    "dropoff_jfk",
+    "dropoff_lga",
+    "dropoff_ewr"
+  ],
+  "lightgbm_version": "4.7.0",
+  "selected_at": "2026-12-07 17:38:51"
+}

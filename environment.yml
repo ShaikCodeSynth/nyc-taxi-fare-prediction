@@ -1,0 +1,32 @@
+# NYC Taxi Fare Prediction - conda environment recipe
+# Create:   conda env create --prefix .\ds_env -f environment.yml
+# Activate: conda activate .\ds_env
+
+channels:
+  - defaults
+
+dependencies:
+  # ---- Core ----
+  - python=3.11
+  - pandas
+  - numpy
+  - pyarrow
+  # ---- Big data ----
+  - python-duckdb
+  # ---- Visualization ----
+  - matplotlib
+  - seaborn
+  - plotly
+  # ---- Machine learning ----
+  - scikit-learn
+  - lightgbm
+  - shap
+  # ---- Config & testing ----
+  - pyyaml
+  - pytest
+  # ---- Deployment ----
+  - streamlit
+  - fastapi
+  - uvicorn
+  # ---- Documentation ----
+  - reportlab

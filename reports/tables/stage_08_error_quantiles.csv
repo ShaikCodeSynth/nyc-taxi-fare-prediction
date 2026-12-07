@@ -1,0 +1,15 @@
+model,quantile,error_usd
+selected,0.01,-8.27923
+selected,0.05,-3.62588
+selected,0.25,-0.818948
+selected,0.5,0.00683414
+selected,0.75,0.589039
+selected,0.95,1.67668
+selected,0.99,3.03929
+baseline,0.01,-11.3449
+baseline,0.05,-5.46706
+baseline,0.25,-1.13956
+baseline,0.5,0.525696
+baseline,0.75,1.61752
+baseline,0.95,3.37722
+baseline,0.99,6.04296

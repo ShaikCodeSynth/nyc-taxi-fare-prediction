@@ -1,0 +1,451 @@
+# ============================================================
+# NYC Taxi Fare Prediction - Project Configuration
+# All paths are relative to the project root.
+# ============================================================
+
+project:
+  name: "NYC Taxi Fare Prediction"
+  platform_name: "NYC TAXI TRIP INTELLIGENCE PLATFORM"
+  version: "0.1.0"
+
+paths:
+  raw_data: "data/raw"
+  interim_data: "data/interim"
+  processed_data: "data/processed"
+  features_data: "data/features"
+  quarantine_data: "data/quarantine"
+  predictions_data: "data/predictions"
+  models: "models"
+  figures: "reports/figures"
+  tables: "reports/tables"
+  logs: "logs"
+  guides: "docs/guides"
+  business_docs: "docs/business"
+
+raw_data:
+  file_pattern: "yellow_tripdata_*.csv"
+  expected_files:
+    - "yellow_tripdata_2015-01.csv"
+    - "yellow_tripdata_2016-01.csv"
+    - "yellow_tripdata_2016-02.csv"
+    - "yellow_tripdata_2016-03.csv"
+
+logging:
+  level: "INFO"
+  line_width: 80
+  key_width: 20
+
+# ------------------------------------------------------------
+# Stage 01 - Business Understanding
+# Source of truth: docs/business/*.md
+# ------------------------------------------------------------
+business:
+  required_documents:
+    - "problem_statement.md"
+    - "stakeholders.md"
+    - "kpis_and_metrics.md"
+    - "data_requirements.md"
+    - "assumptions_and_risks.md"
+    - "project_plan.md"
+
+  target_column: "fare_amount"
+
+  # Column usage classes (data_requirements.md, section 2)
+  columns:
+    feature:
+      - "tpep_pickup_datetime"
+      - "passenger_count"
+      - "pickup_longitude"
+      - "pickup_latitude"
+      - "dropoff_longitude"
+      - "dropoff_latitude"
+    target:
+      - "fare_amount"
+    cleaning:
+      - "VendorID"
+      - "tpep_dropoff_datetime"
+      - "trip_distance"
+      - "RatecodeID"
+      - "store_and_fwd_flag"
+      - "payment_type"
+    forbidden:
+      - "extra"
+      - "mta_tax"
+      - "tip_amount"
+      - "tolls_amount"
+      - "improvement_surcharge"
+      - "total_amount"
+
+  # Known schema difference (data_requirements.md, section 3)
+  column_renames:
+    RateCodeID: "RatecodeID"
+
+  # kpis_and_metrics.md, section 1
+  kpi_targets:
+    accuracy_band_usd: 2.50
+    accuracy_rate_min: 0.80
+    large_error_usd: 5.00
+    large_over_estimate_rate_max: 0.05
+    large_under_estimate_rate_max: 0.05
+
+  # kpis_and_metrics.md, section 2
+  model_targets:
+    mae_max: 2.00
+    rmse_max: 3.50
+    median_ae_max: 1.25
+    r2_min: 0.85
+    baseline_mae_improvement_min: 0.25
+
+  # kpis_and_metrics.md, section 4
+  operational_targets:
+    latency_ms_max: 100
+    drift_mae_increase_max: 0.20
+
+  # problem_statement.md, section 8
+  data_split:
+    train_files: ["yellow_tripdata_2016-01.csv", "yellow_tripdata_2016-02.csv"]
+    test_files: ["yellow_tripdata_2016-03.csv"]
+    drift_files: ["yellow_tripdata_2015-01.csv"]
+
+# ------------------------------------------------------------
+# Stage 02 - Data Ingestion (CSV -> Parquet)
+# ------------------------------------------------------------
+ingestion:
+  output_format: "parquet"
+  compression: "zstd"            # best size/speed balance for Parquet
+  add_source_file_column: true   # lineage: every row remembers its file
+
+  duckdb:
+    memory_limit: "8GB"          # this PC: 23.7 GB RAM
+    threads: 6                   # this PC: 8 logical cores
+
+  # Data type for every column (names AFTER column_renames)
+  column_types:
+    VendorID: "SMALLINT"
+    tpep_pickup_datetime: "TIMESTAMP"
+    tpep_dropoff_datetime: "TIMESTAMP"
+    passenger_count: "SMALLINT"
+    trip_distance: "DOUBLE"
+    pickup_longitude: "DOUBLE"
+    pickup_latitude: "DOUBLE"
+    RatecodeID: "SMALLINT"
+    store_and_fwd_flag: "VARCHAR"
+    dropoff_longitude: "DOUBLE"
+    dropoff_latitude: "DOUBLE"
+    payment_type: "SMALLINT"
+    fare_amount: "DOUBLE"
+    extra: "DOUBLE"
+    mta_tax: "DOUBLE"
+    tip_amount: "DOUBLE"
+    tolls_amount: "DOUBLE"
+    improvement_surcharge: "DOUBLE"
+    total_amount: "DOUBLE"
+
+# ------------------------------------------------------------
+# Stage 03 - Data Understanding (profiling only, no changes to data)
+# ------------------------------------------------------------
+understanding:
+  percentiles: [0.001, 0.01, 0.05, 0.25, 0.50, 0.75, 0.95, 0.99, 0.999]
+
+  # How each column is profiled
+  numeric_columns:
+    - "trip_distance"
+    - "pickup_longitude"
+    - "pickup_latitude"
+    - "dropoff_longitude"
+    - "dropoff_latitude"
+    - "fare_amount"
+    - "extra"
+    - "mta_tax"
+    - "tip_amount"
+    - "tolls_amount"
+    - "improvement_surcharge"
+    - "total_amount"
+  categorical_columns:
+    - "VendorID"
+    - "passenger_count"
+    - "RatecodeID"
+    - "store_and_fwd_flag"
+    - "payment_type"
+  datetime_columns:
+    - "tpep_pickup_datetime"
+    - "tpep_dropoff_datetime"
+
+  # Valid codes from the data dictionary (data_requirements.md, section 2)
+  known_codes:
+    VendorID: [1, 2]
+    RatecodeID: [1, 2, 3, 4, 5, 6]
+    payment_type: [1, 2, 3, 4, 5, 6]
+    store_and_fwd_flag: ["Y", "N"]
+
+  output_tables:
+    column_profile: "stage_03_column_profile.csv"
+    value_counts: "stage_03_value_counts.csv"
+    datetime_profile: "stage_03_datetime_profile.csv"
+    quality_rules: "stage_03_quality_rule_violations.csv"
+    duplicates: "stage_03_duplicates.csv"
+
+# ------------------------------------------------------------
+# Data quality rules (data_requirements.md, section 4)
+# status: proposed (Stage 01) -> measured (Stage 03) -> approved (Stage 04)
+# Approved 2026-12-07 after review of docs/data_understanding_report.md
+# ------------------------------------------------------------
+data_quality:
+  status: "approved"
+  nyc_bounds:                   # DQ-01
+    lat_min: 40.5
+    lat_max: 41.0
+    lon_min: -74.3
+    lon_max: -73.7
+  fare_min: 2.50                # DQ-02
+  fare_max: 250.0
+  passenger_min: 1              # DQ-03
+  passenger_max: 6
+  duration_min_minutes: 1       # DQ-04
+  duration_max_minutes: 180
+  distance_max_miles: 100       # DQ-05 (and distance > 0)
+  excluded_payment_types: [3, 4, 6]   # DQ-06: No charge, Dispute, Voided
+  # DQ-07 (pickup inside the file's month) and DQ-08 (exact duplicates) need no thresholds
+  allowed_ratecodes: [1, 2, 3, 4, 6]  # DQ-09 (added Stage 04): drops 5 Negotiated and unknown codes (99)
+
+# ------------------------------------------------------------
+# Stage 04 - Data Cleaning (applies the approved data_quality rules)
+# ------------------------------------------------------------
+cleaning:
+  required_status: "approved"         # refuse to run on rules nobody reviewed
+  quarantine_suffix: "_quarantine"    # yellow_tripdata_2016-01_quarantine.parquet
+  output_table: "stage_04_cleaning_summary.csv"
+
+# ------------------------------------------------------------
+# Stage 05 - Exploratory Data Analysis (EDA plan, fixed BEFORE looking at the data)
+# Source: data/processed (Stage 04). Only business.data_split.train_files are explored;
+# the test month stays unseen until Stage 08. drift_files are used only for question Q5.
+# ------------------------------------------------------------
+eda:
+  # Every chart is drawn from a fixed random sample; every number in a table
+  # is computed by DuckDB on the FULL training data.
+  sample_rows: 1000000
+  random_seed: 42
+
+  # Each question must lead to a decision in a later stage.
+  questions:
+    Q1: "How does fare grow with trip distance and duration?        -> baseline model (Stage 07)"
+    Q2: "Do hour of day and day of week change the fare?            -> time features (Stage 06)"
+    Q3: "Are airport trips (JFK flat $52, LGA, EWR) a separate group? -> location features (Stage 06)"
+    Q4: "Does passenger_count change the fare?                      -> keep or drop the feature (Stage 06)"
+    Q5: "How different is Jan 2015 from Jan 2016 (drift)?           -> drift check plan (Stage 08)"
+    Q6: "Did removing GPS-zero trips bias an hour or vendor group?  -> risk R-1 (data_understanding_report.md)"
+
+  # Approximate airport boxes (lat_min, lat_max, lon_min, lon_max), checked in Q3
+  airports:
+    JFK: [40.62, 40.67, -73.83, -73.75]
+    LGA: [40.765, 40.78, -73.89, -73.855]
+    EWR: [40.67, 40.71, -74.19, -74.15]
+
+  # Charts: reports/figures/stage_05_NN_<topic>.png ; tables: reports/tables/stage_05_<topic>.csv
+  figures:
+    "01": "fare_distribution"          # Q1 target shape (and log scale)
+    "02": "fare_vs_distance"           # Q1
+    "03": "fare_per_mile_by_hour"      # Q2
+    "04": "trips_and_fare_by_weekday"  # Q2
+    "05": "airport_fares"              # Q3
+    "06": "fare_by_passenger_count"    # Q4
+    "07": "drift_2015_vs_2016"         # Q5
+    "08": "quarantine_share_by_hour"   # Q6
+    "09": "pickup_density_map"         # where trips start (context for Q3)
+
+# ------------------------------------------------------------
+# Stage 06 - Feature set (decisions D-1..D-6, docs/eda_report.md section 8)
+# Approved 2026-12-07. Only booking-time information is used.
+# ------------------------------------------------------------
+features:
+  status: "approved"
+  # raw columns the features are built from - all must be in business.columns.feature
+  raw_inputs:
+    - "tpep_pickup_datetime"
+    - "pickup_longitude"
+    - "pickup_latitude"
+    - "dropoff_longitude"
+    - "dropoff_latitude"
+  dropped:
+    passenger_count: "D-4: no effect on the fare (fare per mile $5.25-$5.36 for 1-6 passengers)"
+  model_features:
+    location: ["pickup_longitude", "pickup_latitude", "dropoff_longitude", "dropoff_latitude"]  # D-3
+    distance: ["haversine_miles"]                                   # D-1: from coordinates, not the meter
+    time: ["hour", "day_of_week", "is_weekend"]                     # D-2
+    airports: ["pickup_jfk", "pickup_lga", "pickup_ewr",
+               "dropoff_jfk", "dropoff_lga", "dropoff_ewr"]         # D-3, boxes from eda.airports
+  baseline: "linear fare on haversine_miles"                        # D-1
+  output_table: "stage_06_feature_summary.csv"                      # profile per data split
+
+# ------------------------------------------------------------
+# Stage 07 - Modeling plan (fixed BEFORE training)
+# The test month (business.data_split.test_files) is NOT used here; it is used
+# once, in Stage 08, for the final model only.
+# ------------------------------------------------------------
+modeling:
+  random_seed: 42
+
+  # Validation = the latest days of the training months (models are chosen on it)
+  validation:
+    start_date: "2016-02-23"            # last 7 days of Feb 2016, inclusive
+    end_date: "2016-02-29"
+
+  tuning_sample_rows: 2000000           # fast experiments; the final model uses all rows
+
+  baseline:                             # D-1
+    type: "linear"
+    feature: "haversine_miles"
+
+  lightgbm:
+    # Step 4 try-out (2M sample): regression_l1 dropped - stopped after ~11 min with no
+    # result (regression: 87 s), because LightGBM re-fits every leaf as a median.
+    objectives: ["regression", "huber"]       # squared error vs huber (linear above alpha)
+    selection_metric: "mae"                   # the winner = lowest validation MAE (Stage 01 primary)
+    # Step 5 decision (approved 2026-12-07): huber reached the 10,000-tree cap still improving by
+    # ~$0.0005 per 250 trees (validation MAE $1.1699). Accepted as is - remaining gain < $0.01.
+    accepted_at_cap: ["huber"]
+    params:
+      learning_rate: 0.1
+      num_leaves: 255
+      min_child_samples: 100
+      feature_fraction: 0.9
+      bagging_fraction: 0.8
+      bagging_freq: 1
+      alpha: 0.9                  # huber only: errors above $0.90 count linearly (LightGBM default, pinned)
+      n_estimators: 10000         # was 3000: huber hit that cap in the Step 4 try-out
+      early_stopping_rounds: 50
+
+  # metrics computed on validation (Stage 07) and on test (Stage 08)
+  metrics: ["mae", "rmse", "median_ae", "r2", "within_band_rate",
+            "large_over_estimate_rate", "large_under_estimate_rate"]
+
+  output_table: "stage_07_model_comparison.csv"
+  # D-5: drift check unchanged (business.operational_targets); D-6: Vendor 1 bias documented only
+
+# ------------------------------------------------------------
+# Stage 08 - Evaluation plan (fixed BEFORE the test month is scored)
+# The test month is scored ONCE with the model selected in Stage 07
+# (models/selected_model.json); the model is not changed afterwards.
+# ------------------------------------------------------------
+evaluation:
+  status: "approved"                    # plan approved 2026-12-07 (Stage 08 Step 1)
+  models: ["selected", "baseline"]      # selected = selected_model.json; baseline = baseline_linear.json
+  # "score once" guard: written after the test month is scored; the runner refuses
+  # to score the test month again while it exists
+  guard_file: "test_evaluation.json"    # in paths.models
+
+  # Error analysis: every segment is computed on ALL scored trips
+  segments:
+    distance_band: [0, 1, 2, 3, 5, 10, 20, 100]    # haversine_miles, same bands as Stage 05
+    hour: "hour"
+    day_type: "is_weekend"
+    airport: ["pickup_jfk", "pickup_lga", "pickup_ewr", "dropoff_jfk", "dropoff_lga", "dropoff_ewr"]
+    vendor: "VendorID"                  # D-6: Vendor 1 bias (evaluation-only column)
+  # Stage 06 note: straight line longer than the meter route (+5%) = GPS or meter noise
+  straight_vs_meter_ratio_max: 1.05     # flag trips with haversine_miles > 1.05 x trip_distance
+
+  # Explainability: LightGBM gain importance (all trees) + per-trip contributions
+  # (LightGBM pred_contrib, SHAP values) on a fixed random sample of test trips.
+  # Was 100,000: the Step 3-5 dry run measured ~0.1-0.2 s per trip with 10,000 trees
+  # (100,000 trips = 3-6 h), so SHAP uses 5,000 trips; its stability is checked by
+  # comparing two halves of the sample.
+  explain_sample_rows: 5000
+  chart_sample_rows: 100000             # charts only (predictions are already saved)
+  random_seed: 42
+
+  # D-5 drift check: MAE on the drift month vs MAE on the test month
+  drift_mae_increase_max: 0.20          # = business.operational_targets.drift_mae_increase_max
+  # Scoring all 12.3M drift trips takes ~80 min with 10,000 trees; a fixed random sample of
+  # 1,000,000 trips takes ~7 min and measures the MAE to about +/- $0.003 (95%), far finer
+  # than the +20% limit (~$0.24). The test MAE is always computed on ALL test trips.
+  drift_sample_rows: 1000000
+
+  prediction_files:                     # in paths.predictions_data
+    test: "stage_08_test_predictions.parquet"
+    drift: "stage_08_drift_predictions.parquet"
+  output_table: "stage_08_test_metrics.csv"
+
+  # Steps 3-5 outputs (reports/tables, reports/figures)
+  tables:
+    segments: "stage_08_error_by_segment.csv"
+    error_quantiles: "stage_08_error_quantiles.csv"
+    gain_importance: "stage_08_feature_importance_gain.csv"
+    shap_importance: "stage_08_feature_importance_shap.csv"
+    drift: "stage_08_drift_check.csv"
+  figures:
+    "01": "predicted_vs_actual"
+    "02": "error_distribution"
+    "03": "error_by_distance"
+    "04": "error_by_hour"
+    "05": "error_by_group"
+    "06": "feature_importance"
+    "07": "drift_check"
+
+# ------------------------------------------------------------
+# Stage 09 - Deployment (quote service). Stage 08 decision: "Go with limits"
+# (project_plan.md section 5): quote only where the model is reliable.
+# ------------------------------------------------------------
+deployment:
+  status: "approved"                    # plan approved 2026-12-07 (Stage 09 Step 1)
+  model_record: "selected_model.json"   # in paths.models - the Stage 07 selection
+  latency_ms_max: 100                   # = business.operational_targets.latency_ms_max
+  rules:
+    # pickup and dropoff must be inside data_quality.nyc_bounds (the model's training area)
+    max_straight_miles: 20.0            # Stage 08: 557 trips > 20 mi under-quoted ~$16 -> no quote
+    min_straight_miles: 0.01            # pickup = dropoff -> no quote
+    wide_range_groups: ["EWR", "LGA"]   # Stage 08: 51.6% / 69.2% within $2.50 -> wider range + warning
+  # Price range shown with each quote = quote + error percentiles of its group, measured on
+  # the VALIDATION week (never the test month). Built by scripts/run_stage_09_quote_ranges.py.
+  range_quantiles: [0.10, 0.90]
+  range_sample_rows_per_group: 20000    # per group (all trips if the group is smaller), seed 42
+  ranges_file: "quote_ranges.json"      # in paths.models
+  parity_sample_rows: 1000              # test trips re-quoted by the service vs Stage 08 predictions
+  api:
+    host: "127.0.0.1"
+    port: 8000
+
+# ------------------------------------------------------------
+# Stage 10 - Monitoring plan (fixed BEFORE any monitoring number is seen)
+# A new month is compared with the reference month (the Stage 08 test month: the model's
+# honest, measured performance). Input checks need no meter fare (early warning); accuracy
+# and range checks run once the meter fares of the month are known.
+# Levels: ok / warning / alert. Any alert -> retrain; warnings in 2 months in a row -> investigate.
+# ------------------------------------------------------------
+monitoring:
+  status: "approved"                    # plan approved 2026-12-07 (Stage 10 Step 1)
+  reference: "test"                     # evaluation.prediction_files key (March 2016)
+  example_month: "drift"                # Step 2 demonstration: January 2015 (already scored)
+  sample_rows: 1000000                  # new month: fixed random sample (seed below); MAE to ~ +/-$0.004
+  # Reference month: ALL trips (changed in Step 2, limits unchanged). A 1M reference sample
+  # holds only ~1,500 Newark trips; by chance it gave Newark 54.1% within $2.50 against 51.2%
+  # on all trips, and raised a false Newark warning. The yardstick must not carry sample noise.
+  reference_sample_rows: null           # null = all trips
+  random_seed: 42
+  input_drift:                          # PSI = population stability index (usual industry levels)
+    psi_warning: 0.10
+    psi_alert: 0.25
+    epsilon: 0.0001                     # floor for empty bins (avoids log(0))
+    features:
+      haversine_miles: {kind: "quantile", bins: 10}   # 10 bands from the reference month
+      hour: {kind: "category"}
+      day_of_week: {kind: "category"}
+      trip_group: {kind: "category"}    # normal / JFK / LGA / EWR from the airport flags
+  accuracy:                             # thresholds for rates come from business.kpi_targets
+    mae_increase_alert: 0.20            # = business.operational_targets.drift_mae_increase_max
+    group_within_band_drop_warning: 0.05  # a group 5 points below its reference rate
+  price_ranges:
+    coverage_expected: 0.80             # = deployment.range_quantiles 0.10 .. 0.90
+    coverage_warning_min: 0.70          # fewer real fares inside the range -> rebuild the ranges
+  operations:
+    no_quote_ratio_warning: 2.0         # share of no-quote trips doubles vs reference
+  retrain_rule:
+    alerts_to_retrain: 1
+    warning_months_to_investigate: 2
+  tables:
+    checks: "stage_10_monitoring_checks.csv"
+    input_shares: "stage_10_input_shares.csv"
+  figures:
+    "01": "input_drift"
+    "02": "accuracy_by_group"
+    "03": "range_coverage"

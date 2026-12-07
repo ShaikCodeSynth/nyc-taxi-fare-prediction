@@ -1,0 +1,3 @@
+role,model,rows,mae,rmse,median_ae,r2,within_band_rate,large_over_estimate_rate,large_under_estimate_rate,met_mae,met_rmse,met_median_ae,met_r2,met_within_band_rate,met_large_over_estimate_rate,met_large_under_estimate_rate,targets_met,gain_over_baseline,score_seconds
+selected,lightgbm_huber,11845326,1.18939,2.3784,0.674186,0.943168,0.895222,0.002127,0.0282845,True,True,True,True,True,True,True,7,0.433702,4957.46
+baseline,baseline_linear,11845326,2.10029,3.37081,1.47657,0.885846,0.74805,0.0172938,0.0587308,False,True,False,True,False,True,False,3,0,0.147199

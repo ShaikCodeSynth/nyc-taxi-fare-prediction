@@ -1,0 +1,3 @@
+source_file,trips,fare_mean,fare_median,distance_median,duration_min_median,fare_per_mile_median,speed_mph_median,passengers_mean
+yellow_tripdata_2015-01.csv,12332504,11.7858,9,1.7,10.0167,5.19481,11.0769,1.69079
+yellow_tripdata_2016-01.csv,10577913,12.3261,9,1.7,10.5167,5.3125,10.6404,1.6771

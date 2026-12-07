@@ -1,0 +1,22 @@
+{
+  "model": "lightgbm_huber",
+  "test_files": [
+    "yellow_tripdata_2016-03.csv"
+  ],
+  "rows": 11845326,
+  "metrics": {
+    "mae": 1.1893919908250163,
+    "rmse": 2.3783964534521016,
+    "median_ae": 0.6741863359350635,
+    "r2": 0.9431680110262655,
+    "within_band_rate": 0.8952222167629662,
+    "large_over_estimate_rate": 0.0021269992906906908,
+    "large_under_estimate_rate": 0.028284489595305357
+  },
+  "targets_met": 7,
+  "gain_over_baseline": 0.4337015119658968,
+  "baseline_mae": 2.100291658828144,
+  "predictions": "data/predictions/stage_08_test_predictions.parquet",
+  "rule": "The test month is scored once. Do not delete this file to score again.",
+  "scored_at": "2026-12-07 19:13:56"
+}

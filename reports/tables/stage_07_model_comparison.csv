@@ -1,0 +1,4 @@
+model,objective,rows_fit,rows_validation,trees,train_seconds,mae,rmse,median_ae,r2,within_band_rate,large_over_estimate_rate,large_under_estimate_rate,met_mae,met_rmse,met_median_ae,met_r2,met_within_band_rate,met_large_over_estimate_rate,met_large_under_estimate_rate,targets_met,selected
+baseline_linear,ols,18898552,2718672,0,0.389614,2.07434,3.31993,1.45844,0.88484,0.752853,0.0169377,0.0581118,False,True,False,True,False,True,False,3,False
+lightgbm_regression,regression,18898552,2718672,4382,2871.58,1.24487,2.3276,0.777163,0.943395,0.893167,0.00542397,0.0238591,True,True,True,True,True,True,True,7,False
+lightgbm_huber,huber,18898552,2718672,10000,4879.26,1.16991,2.34997,0.657045,0.942301,0.897219,0.00207896,0.0282447,True,True,True,True,True,True,True,7,True
