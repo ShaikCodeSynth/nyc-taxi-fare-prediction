@@ -11,6 +11,7 @@ Run from the project root (ds_env activated):
 from __future__ import annotations
 
 import json
+import math
 import sys
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -71,6 +72,23 @@ div[data-testid="stMetricLabel"] p {{font-weight: 600; color: {INK_2}; text-tran
         font-size: 0.74rem; letter-spacing: 0.6px;}}
 section[data-testid="stSidebar"] {{background: #f4f7fb;}}
 .small {{color: {INK_2}; font-size: 0.85rem;}}
+.rc {{position: relative; background: #fff; border: 1px solid {GRID}; border-radius: 14px;
+       padding: 58px 26px 64px; margin: 4px 0 10px; box-shadow: 0 1px 3px rgba(15,27,45,0.06);}}
+.rc-track {{position: relative; height: 14px; border-radius: 7px; background: {GRID};}}
+.rc-band {{position: absolute; top: 0; height: 14px; border-radius: 7px;
+       background: linear-gradient(90deg, #fbd3bf, {ORANGE} 50%, #fbd3bf);}}
+.rc-dot {{position: absolute; top: 50%; width: 24px; height: 24px; border-radius: 50%;
+       background: {BLUE}; border: 4px solid #fff; box-shadow: 0 1px 4px rgba(15,27,45,0.35);
+       transform: translate(-50%, -50%);}}
+.rc-in {{position: relative;}}
+.rc-quote, .rc-end {{position: absolute; transform: translateX(-50%); display: flex;
+       flex-direction: column; align-items: center; white-space: nowrap; line-height: 1.2;}}
+.rc-quote {{bottom: 24px;}}
+.rc-end {{top: 24px;}}
+.rc-quote span, .rc-end span {{font-size: 0.72rem; color: {INK_2}; text-transform: uppercase;
+       letter-spacing: 0.5px;}}
+.rc-quote b {{font-size: 1.15rem; color: {BLUE};}}
+.rc-end b {{font-size: 1.0rem; color: {NAVY};}}
 .footer {{color: {INK_2}; font-size: 0.82rem; text-align: center; margin-top: 2rem;}}
 </style>
 """
@@ -162,21 +180,30 @@ def _style(chart: alt.Chart, height: int) -> alt.Chart:
             .configure_legend(labelColor=INK, titleColor=INK_2, orient="top"))
 
 
-def range_gauge(fare: float, low: float, high: float) -> alt.Chart:
-    top = max(high * 1.25, fare + 5)
-    base = pd.DataFrame({"low": [low], "high": [high], "fare": [fare], "y": ["Range"]})
-    band = alt.Chart(base).mark_bar(height=26, cornerRadius=13, color=ORANGE, opacity=0.35).encode(
-        x=alt.X("low:Q", scale=alt.Scale(domain=[0, top]), title="USD"), x2="high:Q",
-        y=alt.Y("y:N", axis=None))
-    dot = alt.Chart(base).mark_point(filled=True, size=420, color=BLUE, stroke="white",
-                                     strokeWidth=3, opacity=1).encode(x="fare:Q", y="y:N")
-    labels = pd.DataFrame({"x": [low, fare, high], "y": ["Range"] * 3, "t": [f"${low:,.2f}", f"${fare:,.2f}", f"${high:,.2f}"],
-                           "dy": [24, -24, 24]})
-    text = alt.layer(*[alt.Chart(labels.iloc[[i]]).mark_text(dy=int(labels.dy[i]), fontSize=13,
-                                                             fontWeight="bold" if i == 1 else "normal",
-                                                             color=BLUE if i == 1 else INK_2)
-                       .encode(x="x:Q", y="y:N", text="t:N") for i in range(3)])
-    return _style(alt.layer(band, dot, text), 110)
+def range_card(fare: float, low: float, high: float) -> str:
+    """Price range as an HTML card: a bar zoomed to the range, the quote as a marker on it,
+    the quote label above and the low / high labels below (they can never overlap)."""
+    pad = max((high - low) * 0.30, 0.5)
+    lo, hi = max(low - pad, 0.0), high + pad
+
+    def pos(v: float) -> float:
+        return (v - lo) / (hi - lo) * 100
+
+    a, b, f = pos(low), pos(high), pos(fare)
+
+    def gap(v: float) -> str:
+        return f"{'−' if v < 0 else '+'}&#36;{abs(v):,.2f}"
+
+    return f"""
+<div class="rc"><div class="rc-in">
+  <div class="rc-quote" style="left:{f:.1f}%"><span>Quote</span><b>&#36;{fare:,.2f}</b></div>
+  <div class="rc-track">
+    <div class="rc-band" style="left:{a:.1f}%; width:{b - a:.1f}%"></div>
+    <div class="rc-dot" style="left:{f:.1f}%"></div>
+  </div>
+  <div class="rc-end" style="left:{a:.1f}%"><b>&#36;{low:,.2f}</b><span>low · {gap(low - fare)}</span></div>
+  <div class="rc-end" style="left:{b:.1f}%"><b>&#36;{high:,.2f}</b><span>high · {gap(high - fare)}</span></div>
+</div></div>"""
 
 
 def fare_by_hour(day_df: pd.DataFrame, hour: int) -> alt.Chart:
@@ -264,7 +291,7 @@ def main() -> None:
     if quoted:
         c1, c2, c3, c4 = st.columns(4)
         c1.metric("Upfront fare", f"${q.fare:,.2f}")
-        c2.metric("Price range", f"${q.low:,.0f} - ${q.high:,.0f}")
+        c2.metric("Price range", f"${math.floor(q.low)} - ${math.ceil(q.high)}")   # rounded outward
         c3.metric("Straight-line distance", f"{q.straight_miles:.2f} mi")
         c4.metric("Quote time", f"{q.latency_ms:.0f} ms")
 
@@ -275,7 +302,7 @@ def main() -> None:
     with right:
         st.markdown("#### 💲 Price range")
         if quoted:
-            st.altair_chart(range_gauge(q.fare, q.low, q.high), width="stretch")
+            st.markdown(range_card(q.fare, q.low, q.high), unsafe_allow_html=True)
             st.markdown(f'<p class="small">The meter fare should land between <b>${q.low:,.2f}</b> and '
                         f"<b>${q.high:,.2f}</b> for about 8 in 10 trips like this one.</p>",
                         unsafe_allow_html=True)
