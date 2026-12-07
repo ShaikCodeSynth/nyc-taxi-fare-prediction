@@ -1,36 +1,157 @@
-# NYC Taxi Fare Prediction
+<div align="center">
 
-Predict a taxi trip's fare **before the ride starts**, using only
-information known at booking time (pickup/dropoff location and time).
+![NYC Taxi Upfront Fare Prediction](docs/assets/banner.png)
 
-**Result on an unseen month:** 89.5% of quotes within ±$2.50 of the meter fare, MAE $1.19,
-43% better than a simple baseline, all 7 targets met; served by an API in under 30 ms per quote
-and monitored monthly. **Start here: [final_report.md](docs/final_report.md).**
+# NYC Taxi Upfront Fare Prediction
 
-## Business Problem
-Customers want to know the price upfront. A wrong estimate loses
-customers (too high) or revenue (too low).
+**Quote a New York taxi fare _before_ the ride - from pickup, dropoff and time only.**
 
-## Data
-NYC TLC Yellow Taxi trip records: Jan 2015, Jan–Mar 2016
-(47.2 million trips, 6.89 GB CSV).
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![DuckDB](https://img.shields.io/badge/DuckDB-1.5-FFC107?style=for-the-badge&logo=duckdb&logoColor=black)
+![LightGBM](https://img.shields.io/badge/LightGBM-4.7-2BB673?style=for-the-badge)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.138-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
-## Project Status
-| Stage | Name                         | Status      |
-|-------|------------------------------|-------------|
-| 00    | Environment Setup            | Done        |
-| 01    | Business Understanding       | Done        |
-| 02    | Data Ingestion               | Done        |
-| 03    | Data Understanding           | Done        |
-| 04    | Data Cleaning & Validation   | Done        |
-| 05    | Exploratory Data Analysis    | Done        |
-| 06    | Feature Engineering          | Done        |
-| 07    | Modeling                     | Done        |
-| 08    | Evaluation & Explainability  | Done        |
-| 09    | Deployment                   | Done        |
-| 10    | Monitoring & Final Report    | Done        |
+![Tests](https://img.shields.io/badge/tests-290%20passed-2BB673?style=flat-square)
+![Stages](https://img.shields.io/badge/stages-11%2F11%20done-257DE0?style=flat-square)
+![Targets](https://img.shields.io/badge/business%20targets-7%2F7%20met-F47230?style=flat-square)
+![Latency](https://img.shields.io/badge/latency-p95%2029%20ms-8B5CF6?style=flat-square)
+![Method](https://img.shields.io/badge/method-CRISP--DM-555555?style=flat-square)
 
-## Business Understanding (Stage 01)
+[**Final report**](docs/final_report.md) ·
+[Results](#-results-at-a-glance) ·
+[Pipeline](#-pipeline) ·
+[Quick start](#-quick-start) ·
+[Stage details](#-stage-by-stage-details) ·
+[PDF guides](docs/guides/)
+
+</div>
+
+---
+
+## 🚕 The problem
+
+Passengers want to know the price before they book. A quote that is too high loses customers;
+one that is too low loses revenue. This project predicts the **metered fare** from information
+known at booking time - pickup and dropoff location and time - using **47.2 million** NYC TLC
+yellow-taxi trips (January 2015, January-March 2016, 6.89 GB).
+
+## 📊 Results at a glance
+
+Scored **once** on a month the model never saw (March 2016, 11,845,326 trips):
+
+| | Metric | Model | Baseline | Target | |
+|:-:|--------|------:|---------:|-------:|:-:|
+| 🎯 | Quotes within ±$2.50 | **89.5%** | 74.8% | ≥ 80% | ✅ |
+| 📉 | Mean absolute error | **$1.19** | $2.10 | ≤ $2.00 | ✅ |
+| 🚀 | Improvement over baseline | **43%** | - | ≥ 25% | ✅ |
+| ⬆️ | Quotes > $5 too high | **0.21%** | 1.73% | ≤ 5% | ✅ |
+| ⬇️ | Quotes > $5 too low | **2.83%** | 5.87% | ≤ 5% | ✅ |
+| 📈 | R² | **0.943** | - | ≥ 0.85 | ✅ |
+| 🕰️ | Accuracy change on Jan 2015 (drift) | **+0.4%** | - | ≤ +20% | ✅ |
+| ⚡ | Time per quote (p95, HTTP) | **28.5 ms** | - | < 100 ms | ✅ |
+
+**Where it is weaker, it says so:** Newark and LaGuardia trips get a wider price range and a
+message; trips over 20 miles get no automatic quote.
+
+## 🔄 Pipeline
+
+```mermaid
+flowchart LR
+    A[("🗂️ Raw CSV<br/>47.2M trips")] --> B["📥 Ingest<br/>DuckDB → Parquet"]
+    B --> C["🧹 Clean<br/>9 quality rules<br/>3.08% quarantined"]
+    C --> D["🔍 Explore<br/>6 questions"]
+    D --> E["🧩 Features<br/>14 booking-time"]
+    E --> F["🤖 Model<br/>LightGBM huber"]
+    F --> G["🧪 Evaluate<br/>test month, once"]
+    G --> H["🚀 Serve<br/>FastAPI + Streamlit"]
+    H --> I["📡 Monitor<br/>16 monthly checks"]
+    I -. retrain rule .-> F
+
+    classDef data fill:#257DE0,stroke:#1a5fb0,color:#fff
+    classDef prep fill:#F47230,stroke:#c4561f,color:#fff
+    classDef model fill:#2BB673,stroke:#1f8a56,color:#fff
+    classDef ops fill:#8B5CF6,stroke:#6a3fd1,color:#fff
+    class A,B data
+    class C,D,E prep
+    class F,G model
+    class H,I ops
+```
+
+## ✨ Highlights
+
+| | |
+|---|---|
+| 🛡️ **No leakage** | Only booking-time features; the meter distance is kept for evaluation only, and tests prove it never reaches the model. |
+| 🔒 **Honest test** | The test month is scored **once** - a guard file blocks a second scoring. |
+| 🔁 **No training/serving skew** | The API builds features with the training SQL; 1,000 trips re-quoted match the evaluation within 1e-6. |
+| 💲 **Price ranges** | Every quote comes with a range from validation-week errors (about 80% of fares fall inside). |
+| 📡 **Monitoring** | Input drift (PSI), accuracy and range checks with a clear retrain rule. |
+| 🧾 **Traceable** | Every plan is fixed in `config.yaml` before the results; every change is recorded with its reason. |
+| ✅ **Tested** | 290 automated tests; one step-by-step PDF guide per stage. |
+
+## 🧰 Tech stack
+
+| Area | Tools |
+|------|-------|
+| Data processing | DuckDB, Parquet (zstd), pandas, NumPy |
+| Modelling | LightGBM (Huber loss), SHAP values via LightGBM |
+| Serving | FastAPI, Pydantic, Uvicorn, Streamlit, pydeck |
+| Quality | pytest (unit + integration), enterprise-style logs |
+| Reporting | matplotlib, reportlab (PDF guides) |
+| Environment | conda (`environment.yml`), Windows / PowerShell |
+
+## 🚦 Quick start
+
+> The data and the trained model files are not in the repository (too large for GitHub).
+> Download the four `yellow_tripdata_*.csv` files into `data/raw/`, then follow the
+> [full setup](#-setup) - it rebuilds everything, step by step.
+
+```powershell
+git clone https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction.git
+cd nyc-taxi-fare-prediction
+conda env create --prefix .\ds_env -f environment.yml   # once, ~10 min
+conda activate .\ds_env
+
+# ... build the data and the model: setup steps 4-16 below ...
+
+uvicorn app.api:app --host 127.0.0.1 --port 8000    # API → http://127.0.0.1:8000/docs
+streamlit run app\streamlit_app.py                  # demo app → http://localhost:8501
+python -m pytest tests                              # 290 tests
+```
+
+Example request:
+
+```json
+POST /quote
+{ "pickup_latitude": 40.7580, "pickup_longitude": -73.9855,
+  "dropoff_latitude": 40.6413, "dropoff_longitude": -73.7781,
+  "pickup_datetime": "2016-03-15T17:30:00" }
+```
+
+→ Times Square to JFK on a weekday at 17:30: **$51.92** (the 2016 flat fare was $52), with a price range and status `ok`.
+
+## 📋 Project status
+
+| Stage | Name | Status | Guide |
+|:-----:|------|:------:|-------|
+| 00 | Environment Setup | ✅ Done | [PDF](docs/guides/00_NYC_Taxi_Environment_Setup_Guide.pdf) |
+| 01 | Business Understanding | ✅ Done | [PDF](docs/guides/01_NYC_Taxi_Business_Understanding_Guide.pdf) |
+| 02 | Data Ingestion | ✅ Done | [PDF](docs/guides/02_NYC_Taxi_Data_Ingestion_Guide.pdf) |
+| 03 | Data Understanding | ✅ Done | [PDF](docs/guides/03_NYC_Taxi_Data_Understanding_Guide.pdf) |
+| 04 | Data Cleaning & Validation | ✅ Done | [PDF](docs/guides/04_NYC_Taxi_Data_Cleaning_Guide.pdf) |
+| 05 | Exploratory Data Analysis | ✅ Done | [PDF](docs/guides/05_NYC_Taxi_Exploratory_Data_Analysis_Guide.pdf) |
+| 06 | Feature Engineering | ✅ Done | [PDF](docs/guides/06_NYC_Taxi_Feature_Engineering_Guide.pdf) |
+| 07 | Modeling | ✅ Done | [PDF](docs/guides/07_NYC_Taxi_Modeling_Guide.pdf) |
+| 08 | Evaluation & Explainability | ✅ Done | [PDF](docs/guides/08_NYC_Taxi_Evaluation_Guide.pdf) |
+| 09 | Deployment | ✅ Done | [PDF](docs/guides/09_NYC_Taxi_Deployment_Guide.pdf) |
+| 10 | Monitoring & Final Report | ✅ Done | [PDF](docs/guides/10_NYC_Taxi_Monitoring_Guide.pdf) |
+
+---
+
+## 📚 Stage-by-stage details
+
+### Business Understanding (Stage 01)
 | Document | Content |
 |----------|---------|
 | [problem_statement.md](docs/business/problem_statement.md) | Problem, objective, target, scope |
@@ -42,7 +163,7 @@ NYC TLC Yellow Taxi trip records: Jan 2015, Jan–Mar 2016
 
 **Key targets:** ≥ 80% of estimates within ±$2.50 · MAE ≤ $2.00 · beat baseline by ≥ 25%
 
-## Data Ingestion (Stage 02)
+### Data Ingestion (Stage 02)
 The 4 CSV files are converted to typed, zstd-compressed Parquet in `data/interim/`
 with DuckDB (column `RateCodeID` renamed to `RatecodeID`, a `source_file`
 column added). Every row is accounted for: CSV lines are counted independently
@@ -56,7 +177,7 @@ and compared with the Parquet row counts.
 | yellow_tripdata_2016-03 | 12,210,952 | 1.78 GB | 228 MB  |
 | **Total**               | **47,248,845** | **6.89 GB** | **0.88 GB** (−87%) |
 
-## Data Understanding (Stage 03)
+### Data Understanding (Stage 03)
 All 47,248,845 rows were profiled read-only with DuckDB (12 numeric, 5 categorical,
 2 datetime columns), and the data quality rules were **measured, not applied**.
 Full findings and decisions: [data_understanding_report.md](docs/data_understanding_report.md).
@@ -83,7 +204,7 @@ fare errors from −$957.60 to $429,496.72 (meter overflow) · `RatecodeID = 99`
 data dictionary (1,342 rows) · 2015-01 has more errors than 2016 (3.18% vs 2.92%).
 Result tables: `reports/tables/stage_03_*.csv`.
 
-## Data Cleaning (Stage 04)
+### Data Cleaning (Stage 04)
 The approved rules DQ-01..DQ-09 are applied with the same code that measured them.
 Clean rows go to `data/processed/` (sorted by pickup time); rejected rows go to
 `data/quarantine/` with a `failed_rules` column, so nothing is deleted and every
@@ -101,7 +222,7 @@ removal can be explained.
 the clean files find 0 violations and 0 duplicates · rule counts equal the Stage 03 measurements.
 Summary table: `reports/tables/stage_04_cleaning_summary.csv`.
 
-## Exploratory Data Analysis (Stage 05)
+### Exploratory Data Analysis (Stage 05)
 Six questions were fixed in `config.yaml` before exploring, each tied to a later decision.
 Only the training months (Jan-Feb 2016, 21,617,224 trips) were explored; March 2016 stays
 unseen. Full report: [eda_report.md](docs/eda_report.md).
@@ -121,7 +242,7 @@ unseen. Full report: [eda_report.md](docs/eda_report.md).
 
 All 9 charts: `reports/figures/stage_05_*.png` · tables: `reports/tables/stage_05_*.csv`.
 
-## Feature Engineering (Stage 06)
+### Feature Engineering (Stage 06)
 The 14 features approved in Stage 05 (`config.yaml`, `features`) are built with DuckDB from
 booking-time columns only. A feature without an approved SQL expression is an error, so no
 other column can reach the model.
@@ -143,7 +264,7 @@ Haversine distance correlates 0.940 with the fare (meter distance: 0.966, but kn
 after the trip); real routes are a median 1.31x the straight line. Output: `data/features/`;
 every file verified (rows = Stage 04, approved columns only, 0 missing, 0 out of range).
 
-## Modeling (Stage 07)
+### Modeling (Stage 07)
 The training months are split by time: trips before 23 Feb 2016 **fit** the models
 (18,898,552), the last week of February is the **validation** week (2,718,672) used for
 early stopping and model choice. The test month (March) is not read in this stage.
@@ -163,7 +284,7 @@ early stopping and model choice. The test month (March) is not read in this stag
 
 Full results, decisions and limitations: [modeling_report.md](docs/modeling_report.md).
 
-## Evaluation & Explainability (Stage 08)
+### Evaluation & Explainability (Stage 08)
 The selected model was scored **once** on the unseen test month (March 2016, 11,845,326 trips).
 A guard file (`models/test_evaluation.json`) stops the test month from being scored again.
 
@@ -186,7 +307,7 @@ A guard file (`models/test_evaluation.json`) stops the test month from being sco
 
 Full analysis and recommendations: [evaluation_report.md](docs/evaluation_report.md).
 
-## Deployment (Stage 09)
+### Deployment (Stage 09)
 The model is served as a **fare quote API** (FastAPI) and a **demo app** (Streamlit), both using
 one quote service that builds the features with the **same SQL as training**.
 
@@ -211,7 +332,7 @@ streamlit run app\streamlit_app.py                 # demo app at http://localhos
 
 Details, decisions and limits: [deployment_report.md](docs/deployment_report.md).
 
-## Monitoring (Stage 10)
+### Monitoring (Stage 10)
 Every new month is compared with the reference month (March 2016, all trips). Input checks need
 no meter fare, so they warn early; accuracy and price-range checks follow once fares are known.
 
@@ -230,11 +351,13 @@ The closest check to its limit is the price range (73-76% of fares inside): the 
 
 ![Price-range coverage](reports/figures/stage_10_03_range_coverage.png)
 
-## Final Report
+### Final Report
 The whole project on one page - problem, data, model, results, deployment, monitoring, limits
 and next steps: [final_report.md](docs/final_report.md).
 
-## Project Structure
+---
+
+## 🗂️ Project Structure
 ```
 nyc-taxi-fare-prediction/
 ├── app/              Streamlit app and API (Stage 09)
@@ -264,12 +387,13 @@ nyc-taxi-fare-prediction/
 └── tests/            unit and integration tests
 ```
 
-## Setup
+## 🔧 Setup
 Requirements: Windows, Miniconda/Anaconda.
 
 ```powershell
-# 1. go to the project folder
-cd C:\Users\it\Desktop\coding_smith\nyc-taxi-fare-prediction
+# 1. get the code and go to the project folder
+git clone https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction.git
+cd nyc-taxi-fare-prediction
 
 # 2. create the environment (first time only, ~10 min)
 conda env create --prefix .\ds_env -f environment.yml
@@ -325,13 +449,14 @@ python scripts\run_stage_09_latency_test.py
 streamlit run app\streamlit_app.py
 
 # 20. monthly monitoring: January 2015 vs March 2016, 16 checks and a decision (~30 s)
-python scriptsun_stage_10_monitoring.py
+python scripts
+un_stage_10_monitoring.py
 ```
 
 > Note: the environment uses only the `defaults` conda channel
 > (conda-forge DLLs are blocked by Windows Smart App Control on this machine).
 
-## Documentation
+## 📄 Documentation
 Step-by-step PDF guides are in `docs/guides/`:
 - `00_NYC_Taxi_Environment_Setup_Guide.pdf`
 - `01_NYC_Taxi_Business_Understanding_Guide.pdf`
