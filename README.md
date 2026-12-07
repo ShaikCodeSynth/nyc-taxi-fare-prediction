@@ -17,6 +17,8 @@
 ![Targets](https://img.shields.io/badge/business%20targets-7%2F7%20met-F47230?style=flat-square)
 ![Latency](https://img.shields.io/badge/latency-p95%2029%20ms-8B5CF6?style=flat-square)
 ![Method](https://img.shields.io/badge/method-CRISP--DM-555555?style=flat-square)
+[![Release](https://img.shields.io/badge/release-v1.0.0-0F1B2D?style=flat-square)](CHANGELOG.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-FFC107?style=flat-square)](LICENSE)
 
 [**Final report**](docs/final_report.md) ·
 [Results](#-results-at-a-glance) ·
@@ -449,8 +451,7 @@ python scripts\run_stage_09_latency_test.py
 streamlit run app\streamlit_app.py
 
 # 20. monthly monitoring: January 2015 vs March 2016, 16 checks and a decision (~30 s)
-python scripts
-un_stage_10_monitoring.py
+python scripts\run_stage_10_monitoring.py
 ```
 
 > Note: the environment uses only the `defaults` conda channel
@@ -469,3 +470,13 @@ Step-by-step PDF guides are in `docs/guides/`:
 - `08_NYC_Taxi_Evaluation_Guide.pdf`
 - `09_NYC_Taxi_Deployment_Guide.pdf`
 - `10_NYC_Taxi_Monitoring_Guide.pdf`
+
+## 📜 License and author
+
+Released under the [MIT License](LICENSE) - free to use, change and share with attribution.
+Version history: [CHANGELOG.md](CHANGELOG.md).
+
+**Basha Shaik** · [GitHub @ShaikCodeSynth](https://github.com/ShaikCodeSynth)
+
+Data: [NYC Taxi & Limousine Commission trip records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
+(public data; not included in this repository).

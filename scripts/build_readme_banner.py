@@ -74,5 +74,42 @@ def build() -> Path:
     return OUT
 
 
+SOCIAL = ROOT / "docs" / "assets" / "social_preview.png"
+REPO = "github.com/ShaikCodeSynth/nyc-taxi-fare-prediction"
+
+
+def build_social() -> Path:
+    """1280 x 640 image for GitHub Settings > Social preview (shown when the link is shared)."""
+    tiles, rows = headline_numbers()
+    fig = plt.figure(figsize=(12.8, 6.4), dpi=100, facecolor=NAVY)
+    ax = fig.add_axes((0, 0, 1, 1))
+    ax.set_xlim(0, 12.8)
+    ax.set_ylim(0, 6.4)
+    ax.axis("off")
+    for i, c in enumerate(ACCENTS):
+        ax.add_patch(plt.Rectangle((i * 3.2, 6.28), 3.2, 0.12, color=c, lw=0))
+    ax.text(0.7, 5.45, "NYC Taxi Upfront Fare Prediction", color=WHITE, fontsize=34,
+            fontweight="bold", va="center")
+    ax.text(0.7, 4.8, "End-to-end machine learning: 47M trips → model → API → monitoring",
+            color=MUTED, fontsize=16, va="center")
+    w, h, gap = 5.55, 1.45, 0.3
+    for i, ((value, label), color) in enumerate(zip(tiles, ACCENTS)):
+        x = 0.7 + (i % 2) * (w + gap)
+        y = 2.55 - (i // 2) * (h + gap)
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=0.14",
+                                    facecolor=CARD, edgecolor="none"))
+        ax.add_patch(FancyBboxPatch((x, y), 0.11, h, boxstyle="round,pad=0,rounding_size=0.05",
+                                    facecolor=color, edgecolor="none"))
+        ax.text(x + 0.4, y + h / 2, value, color=color, fontsize=34, fontweight="bold", va="center")
+        ax.text(x + 2.55, y + h / 2, label, color=WHITE, fontsize=14, va="center")
+    ax.text(0.7, 0.38, "DuckDB · LightGBM · FastAPI · Streamlit · 290 tests", color=MUTED,
+            fontsize=13, va="center")
+    ax.text(12.1, 0.38, REPO, color=MUTED, fontsize=13, ha="right", va="center")
+    fig.savefig(SOCIAL, facecolor=NAVY)
+    plt.close(fig)
+    return SOCIAL
+
+
 if __name__ == "__main__":
     print(f"Saved: {build().relative_to(ROOT)}")
+    print(f"Saved: {build_social().relative_to(ROOT)}")
