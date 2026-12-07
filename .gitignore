@@ -18,6 +18,8 @@ data/predictions/*
 *.zip
 # small result tables linked from the README and the reports (~50 KB in all)
 !reports/tables/*.csv
+# the 2,000-trip data sample shown on GitHub (169 KB)
+!data/sample/*.csv
 
 # ---- Models & outputs ----
 # LightGBM model files are 98-229 MB (GitHub limit: 100 MB): rebuild with setup step 13.

@@ -1,4 +1,5 @@
 """Integration: the Streamlit app runs headless (streamlit.testing AppTest) with the real model."""
+import json
 from pathlib import Path
 
 import pytest
@@ -8,8 +9,19 @@ from nyc_taxi_fare.config import get_path, load_config
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 APP = PROJECT_ROOT / "app" / "streamlit_app.py"
 CFG = load_config()
-pytestmark = pytest.mark.skipif(not (get_path(CFG, "models") / CFG["deployment"]["ranges_file"]).exists(),
-                                reason="Stage 09 quote ranges not found")
+
+
+def _selected_model_file():
+    """The selected LightGBM file (too large for git: a fresh clone has only its JSON record)."""
+    record = get_path(CFG, "models") / CFG["deployment"]["model_record"]
+    if not record.exists():
+        return record
+    return get_path(CFG, "models").parent / json.loads(record.read_text(encoding="utf-8"))["file"]
+
+
+NEEDED = [get_path(CFG, "models") / CFG["deployment"]["ranges_file"], _selected_model_file()]
+pytestmark = pytest.mark.skipif(not all(p.exists() for p in NEEDED),
+                                reason="Stage 07/09 outputs not found (model file, quote ranges)")
 
 
 @pytest.fixture

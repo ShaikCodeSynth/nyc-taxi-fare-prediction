@@ -12,7 +12,8 @@
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.138-009688?style=for-the-badge&logo=fastapi&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
-![Tests](https://img.shields.io/badge/tests-290%20passed-2BB673?style=flat-square)
+[![tests](https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/actions/workflows/tests.yml/badge.svg)](https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/actions/workflows/tests.yml)
+![Tests](https://img.shields.io/badge/test%20suite-290%20tests-2BB673?style=flat-square)
 ![Stages](https://img.shields.io/badge/stages-11%2F11%20done-257DE0?style=flat-square)
 ![Targets](https://img.shields.io/badge/business%20targets-7%2F7%20met-F47230?style=flat-square)
 ![Latency](https://img.shields.io/badge/latency-p95%2029%20ms-8B5CF6?style=flat-square)
@@ -23,6 +24,7 @@
 [**Final report**](docs/final_report.md) ·
 [Results](#-results-at-a-glance) ·
 [Pipeline](#-pipeline) ·
+[Visual tour](#-visual-tour) ·
 [Quick start](#-quick-start) ·
 [Stage details](#-stage-by-stage-details) ·
 [Reports](#-documentation)
@@ -37,6 +39,9 @@ Passengers want to know the price before they book. A quote that is too high los
 one that is too low loses revenue. This project predicts the **metered fare** from information
 known at booking time - pickup and dropoff location and time - using **47.2 million** NYC TLC
 yellow-taxi trips (January 2015, January-March 2016, 6.89 GB).
+
+👀 **See the data:** [2,000 real test-month trips with their quotes](data/sample/test_month_sample.csv)
+([column guide](data/sample/README.md)).
 
 ## 📊 Results at a glance
 
@@ -80,6 +85,23 @@ flowchart LR
     class H,I ops
 ```
 
+## 📸 Visual tour
+
+<table>
+<tr>
+<td width="50%"><img src="reports/figures/stage_05_09_pickup_density_map.png" alt="Pickup density map"><br><sub><b>Where trips start</b> - Manhattan plus the airports (1M trips)</sub></td>
+<td width="50%"><img src="reports/figures/stage_08_01_predicted_vs_actual.png" alt="Quotes vs meter fares"><br><sub><b>Quotes vs meter fares</b> on the unseen test month</sub></td>
+</tr>
+<tr>
+<td><img src="reports/figures/stage_05_03_fare_per_mile_by_hour.png" alt="Fare per mile by hour"><br><sub><b>Traffic costs money</b> - a mile costs 65% more at 9:00 than at 4:00</sub></td>
+<td><img src="reports/figures/stage_08_06_feature_importance.png" alt="Feature importance"><br><sub><b>What drives a quote</b> - SHAP values: distance first, then time and place</sub></td>
+</tr>
+<tr>
+<td><img src="reports/figures/stage_08_05_error_by_group.png" alt="Errors by group"><br><sub><b>Where it is harder</b> - airports, vendors and GPS noise</sub></td>
+<td><img src="reports/figures/stage_10_03_range_coverage.png" alt="Price range coverage"><br><sub><b>Monitoring</b> - do the price ranges still hold in a new month?</sub></td>
+</tr>
+</table>
+
 ## ✨ Highlights
 
 | | |
@@ -101,7 +123,8 @@ flowchart LR
 | Serving | FastAPI, Pydantic, Uvicorn, Streamlit, pydeck |
 | Quality | pytest (unit + integration), enterprise-style logs |
 | Reporting | matplotlib, reportlab (step-by-step PDF guides, kept locally) |
-| Environment | conda (`environment.yml`), Windows / PowerShell |
+| Environment | conda (`environment.yml`) or pip (`requirements.txt`), Windows / PowerShell |
+| CI | GitHub Actions - the test suite runs on every push |
 
 ## 🚦 Quick start
 
@@ -124,14 +147,44 @@ python -m pytest tests                              # 290 tests
 
 Example request:
 
-```json
+```http
 POST /quote
+Content-Type: application/json
+
 { "pickup_latitude": 40.7580, "pickup_longitude": -73.9855,
   "dropoff_latitude": 40.6413, "dropoff_longitude": -73.7781,
   "pickup_datetime": "2016-03-15T17:30:00" }
 ```
 
 → Times Square to JFK on a weekday at 17:30: **$51.92** (the 2016 flat fare was $52), with a price range and status `ok`.
+
+### 🧭 How one quote is made
+
+```mermaid
+flowchart LR
+    R(["📱 Request<br/>pickup · dropoff · time"]) --> V{"✔️ Valid input?"}
+    V -- no --> X1["⛔ 422 error"]
+    V -- yes --> N{"🗽 Inside NYC?"}
+    N -- no --> X2["🚫 refused"]
+    N -- yes --> F["🧩 14 features<br/>same SQL as training"]
+    F --> D{"📏 0.01-20 miles?"}
+    D -- no --> X3["✋ no_quote"]
+    D -- yes --> M["🤖 LightGBM<br/>quote"]
+    M --> G{"✈️ LaGuardia or<br/>Newark?"}
+    G -- yes --> W["💲 wide_range<br/>quote + wider range + message"]
+    G -- no --> OK["✅ ok<br/>quote + price range"]
+
+    classDef start fill:#257DE0,stroke:#1a5fb0,color:#fff
+    classDef step fill:#8B5CF6,stroke:#6a3fd1,color:#fff
+    classDef good fill:#2BB673,stroke:#1f8a56,color:#fff
+    classDef warn fill:#F47230,stroke:#c4561f,color:#fff
+    classDef stop fill:#6B7280,stroke:#4b5563,color:#fff
+    class R start
+    class F,M step
+    class OK good
+    class W warn
+    class X1,X2,X3 stop
+```
 
 ## 📋 Project status
 
@@ -362,6 +415,7 @@ and next steps: [final_report.md](docs/final_report.md).
 ## 🗂️ Project Structure
 ```
 nyc-taxi-fare-prediction/
+├── .github/workflows/  CI: the test suite runs on every push
 ├── app/              Streamlit app and API (Stage 09)
 ├── configs/          config.yaml - all paths and settings
 ├── data/
@@ -370,7 +424,8 @@ nyc-taxi-fare-prediction/
 │   ├── processed/    cleaned data
 │   ├── features/     model-ready data
 │   ├── predictions/  saved test and drift predictions (Stage 08)
-│   └── quarantine/   rejected rows
+│   ├── quarantine/   rejected rows
+│   └── sample/       2,000-trip sample shown on GitHub (in git)
 ├── docs/
 │   ├── business/     problem statement, KPIs
 │   ├── data_understanding_report.md   Stage 03 findings and decisions

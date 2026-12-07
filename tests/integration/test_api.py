@@ -1,4 +1,5 @@
 """Integration: the FastAPI quote service with the real model (FastAPI TestClient, no server)."""
+import json
 import sys
 from pathlib import Path
 
@@ -10,10 +11,20 @@ sys.path.insert(0, str(PROJECT_ROOT))
 from nyc_taxi_fare.config import get_path, load_config  # noqa: E402
 
 CFG = load_config()
+
+
+def _selected_model_file():
+    """The selected LightGBM file (too large for git: a fresh clone has only its JSON record)."""
+    record = get_path(CFG, "models") / CFG["deployment"]["model_record"]
+    if not record.exists():
+        return record
+    return get_path(CFG, "models").parent / json.loads(record.read_text(encoding="utf-8"))["file"]
+
+
 NEEDED = [get_path(CFG, "models") / CFG["deployment"]["ranges_file"],
-          get_path(CFG, "models") / CFG["evaluation"]["guard_file"]]
+          get_path(CFG, "models") / CFG["evaluation"]["guard_file"], _selected_model_file()]
 pytestmark = pytest.mark.skipif(not all(p.exists() for p in NEEDED),
-                                reason="Stage 08/09 outputs not found")
+                                reason="Stage 07-09 outputs not found (model file, test result, ranges)")
 
 TIMES_SQUARE = {"pickup_latitude": 40.7580, "pickup_longitude": -73.9855}
 WHEN = "2016-03-15T17:30:00"

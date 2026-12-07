@@ -20,6 +20,10 @@ NAMES = ["baseline_linear"] + [f"lightgbm_{o}" for o in MC["lightgbm"]["objectiv
 
 pytestmark = pytest.mark.skipif(not (TABLE.exists() and SELECTED.exists()),
                                 reason="Stage 07 output not found - run the model training first")
+# the LightGBM files are too large for git (a fresh clone has only the JSON records)
+needs_model_files = pytest.mark.skipif(
+    not all((MODELS / f"{n}.txt").exists() for n in NAMES if n.startswith("lightgbm_")),
+    reason="LightGBM model files not found - run the model training first")
 
 
 @pytest.fixture(scope="module")
@@ -36,6 +40,7 @@ def test_one_row_per_planned_model(table):
     assert table["model"].tolist() == NAMES
 
 
+@needs_model_files
 def test_every_model_file_exists_and_loads():
     assert LinearBaseline.load(MODELS / "baseline_linear.json").feature == MC["baseline"]["feature"]
     for o in MC["lightgbm"]["objectives"]:
@@ -61,6 +66,7 @@ def test_exactly_one_selected_and_it_has_the_lowest_mae(table):
     assert table.loc[table["selected"], "mae"].iloc[0] == table["mae"].min()
 
 
+@needs_model_files
 def test_selection_record_matches_the_table(table, selected):
     row = table.loc[table["selected"]].iloc[0]
     assert selected["model"] == row["model"]

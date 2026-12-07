@@ -70,6 +70,8 @@ def test_figures_exist():
         assert path.exists() and path.stat().st_size > 10_000
 
 
+@pytest.mark.skipif(not (get_path(CFG, "logs") / "stage_10_monitoring.log").exists(),
+                    reason="Stage 10 log not found (logs are not in git)")
 def test_logged_decision_matches_the_table(checks):
     log = (get_path(CFG, "logs") / "stage_10_monitoring.log").read_text(encoding="utf-8")
     assert f"DECISION            : {decision(checks.level, M)}" in log

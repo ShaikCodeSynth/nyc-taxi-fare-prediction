@@ -87,7 +87,7 @@ def build() -> None:
     story.append(P("Prerequisites", "h2"))
     story += bullets([
         "Windows 11 with PowerShell",
-        "Miniconda installed at " + mono(r"C:\Users\it\miniconda3"),
+        "Miniconda installed at " + mono(r"%USERPROFILE%\miniconda3"),
         "VS Code (or any editor) to create and edit files",
         "The 4 NYC TLC Yellow Taxi CSV files (Jan 2015, Jan-Mar 2016, about 6.9 GB)",
     ])
@@ -206,7 +206,7 @@ def build() -> None:
                    f"cd {ROOT}\n"
                    r"conda env create --prefix .\ds_env -f environment.yml" "\n\n"
                    "# if 'conda' is not recognised in your terminal, use the full path:\n"
-                   r"C:\Users\it\miniconda3\Scripts\conda.exe env create --prefix .\ds_env -f environment.yml"),
+                   r"%USERPROFILE%\miniconda3\Scripts\conda.exe env create --prefix .\ds_env -f environment.yml"),
                   ("Activate the environment (every time you open a new terminal)",
                    "conda activate .\\ds_env\npython --version")],
         result=table(["Check", "Result"], [
@@ -302,7 +302,7 @@ def build() -> None:
          mono("archive (1).zip") + " (1.78 GB) was <b>not touched</b>. It contains the same "
          "4 CSVs, so it is a duplicate; deleting it is your decision."],
         commands=[("PowerShell",
-                   '$src = "C:\\Users\\it\\Desktop\\coding_smith\\NYC Taxi Trip"\n'
+                   '$src = "<folder with the downloaded CSV files>"\n'
                    f'$dst = "{ROOT}\\data\\raw"\n'
                    'Get-ChildItem $src -Filter "yellow_tripdata_*.csv" | ForEach-Object {\n'
                    '    Move-Item $_.FullName $dst\n'
@@ -619,7 +619,7 @@ def build() -> None:
          "Smart App Control blocks conda-forge DLLs", "Use only the defaults channel (Step 4)"],
         ["'conda' is not recognized in PowerShell", "conda is not on PATH in that terminal",
          "Use Anaconda Prompt, run " + mono("conda init powershell") + " once, or the full path "
-         + mono(r"C:\Users\it\miniconda3\Scripts\conda.exe")],
+         + mono(r"%USERPROFILE%\miniconda3\Scripts\conda.exe")],
         ["SyntaxError with " + mono('python -c "..."'), "PowerShell strips inner double quotes",
          "Use single quotes inside, or save the code as a .py file"],
         [mono("ModuleNotFoundError: nyc_taxi_fare"), "Python does not look inside src\\",
