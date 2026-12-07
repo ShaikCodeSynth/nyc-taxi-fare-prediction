@@ -172,8 +172,7 @@ reference now uses all trips.
 
 ## How the project was run
 
-- **CRISP-DM**, one stage at a time, each ending in a report and a step-by-step PDF guide
-  ([docs/guides/](guides/)).
+- **CRISP-DM**, one stage at a time, each ending in a written report.
 - **Plans fixed before results**: targets, questions, features, model plan, evaluation and
   monitoring were written into `configs/config.yaml` before the numbers were seen; every later
   change is recorded there with its reason.

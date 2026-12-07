@@ -25,7 +25,7 @@
 [Pipeline](#-pipeline) ·
 [Quick start](#-quick-start) ·
 [Stage details](#-stage-by-stage-details) ·
-[PDF guides](docs/guides/)
+[Reports](#-documentation)
 
 </div>
 
@@ -90,7 +90,7 @@ flowchart LR
 | 💲 **Price ranges** | Every quote comes with a range from validation-week errors (about 80% of fares fall inside). |
 | 📡 **Monitoring** | Input drift (PSI), accuracy and range checks with a clear retrain rule. |
 | 🧾 **Traceable** | Every plan is fixed in `config.yaml` before the results; every change is recorded with its reason. |
-| ✅ **Tested** | 290 automated tests; one step-by-step PDF guide per stage. |
+| ✅ **Tested** | 290 automated tests; a written report for every major stage. |
 
 ## 🧰 Tech stack
 
@@ -100,7 +100,7 @@ flowchart LR
 | Modelling | LightGBM (Huber loss), SHAP values via LightGBM |
 | Serving | FastAPI, Pydantic, Uvicorn, Streamlit, pydeck |
 | Quality | pytest (unit + integration), enterprise-style logs |
-| Reporting | matplotlib, reportlab (PDF guides) |
+| Reporting | matplotlib, reportlab (step-by-step PDF guides, kept locally) |
 | Environment | conda (`environment.yml`), Windows / PowerShell |
 
 ## 🚦 Quick start
@@ -135,19 +135,19 @@ POST /quote
 
 ## 📋 Project status
 
-| Stage | Name | Status | Guide |
-|:-----:|------|:------:|-------|
-| 00 | Environment Setup | ✅ Done | [PDF](docs/guides/00_NYC_Taxi_Environment_Setup_Guide.pdf) |
-| 01 | Business Understanding | ✅ Done | [PDF](docs/guides/01_NYC_Taxi_Business_Understanding_Guide.pdf) |
-| 02 | Data Ingestion | ✅ Done | [PDF](docs/guides/02_NYC_Taxi_Data_Ingestion_Guide.pdf) |
-| 03 | Data Understanding | ✅ Done | [PDF](docs/guides/03_NYC_Taxi_Data_Understanding_Guide.pdf) |
-| 04 | Data Cleaning & Validation | ✅ Done | [PDF](docs/guides/04_NYC_Taxi_Data_Cleaning_Guide.pdf) |
-| 05 | Exploratory Data Analysis | ✅ Done | [PDF](docs/guides/05_NYC_Taxi_Exploratory_Data_Analysis_Guide.pdf) |
-| 06 | Feature Engineering | ✅ Done | [PDF](docs/guides/06_NYC_Taxi_Feature_Engineering_Guide.pdf) |
-| 07 | Modeling | ✅ Done | [PDF](docs/guides/07_NYC_Taxi_Modeling_Guide.pdf) |
-| 08 | Evaluation & Explainability | ✅ Done | [PDF](docs/guides/08_NYC_Taxi_Evaluation_Guide.pdf) |
-| 09 | Deployment | ✅ Done | [PDF](docs/guides/09_NYC_Taxi_Deployment_Guide.pdf) |
-| 10 | Monitoring & Final Report | ✅ Done | [PDF](docs/guides/10_NYC_Taxi_Monitoring_Guide.pdf) |
+| Stage | Name | Status |
+|:-----:|------|:------:|
+| 00 | Environment Setup | ✅ Done |
+| 01 | Business Understanding | ✅ Done |
+| 02 | Data Ingestion | ✅ Done |
+| 03 | Data Understanding | ✅ Done |
+| 04 | Data Cleaning & Validation | ✅ Done |
+| 05 | Exploratory Data Analysis | ✅ Done |
+| 06 | Feature Engineering | ✅ Done |
+| 07 | Modeling | ✅ Done |
+| 08 | Evaluation & Explainability | ✅ Done |
+| 09 | Deployment | ✅ Done |
+| 10 | Monitoring & Final Report | ✅ Done |
 
 ---
 
@@ -373,7 +373,6 @@ nyc-taxi-fare-prediction/
 │   └── quarantine/   rejected rows
 ├── docs/
 │   ├── business/     problem statement, KPIs
-│   ├── guides/       numbered PDF guide per stage
 │   ├── data_understanding_report.md   Stage 03 findings and decisions
 │   ├── eda_report.md                  Stage 05 answers and feature decisions
 │   ├── modeling_report.md             Stage 07 models, results and selection
@@ -458,18 +457,18 @@ python scripts\run_stage_10_monitoring.py
 > (conda-forge DLLs are blocked by Windows Smart App Control on this machine).
 
 ## 📄 Documentation
-Step-by-step PDF guides are in `docs/guides/`:
-- `00_NYC_Taxi_Environment_Setup_Guide.pdf`
-- `01_NYC_Taxi_Business_Understanding_Guide.pdf`
-- `02_NYC_Taxi_Data_Ingestion_Guide.pdf`
-- `03_NYC_Taxi_Data_Understanding_Guide.pdf`
-- `04_NYC_Taxi_Data_Cleaning_Guide.pdf`
-- `05_NYC_Taxi_Exploratory_Data_Analysis_Guide.pdf`
-- `06_NYC_Taxi_Feature_Engineering_Guide.pdf`
-- `07_NYC_Taxi_Modeling_Guide.pdf`
-- `08_NYC_Taxi_Evaluation_Guide.pdf`
-- `09_NYC_Taxi_Deployment_Guide.pdf`
-- `10_NYC_Taxi_Monitoring_Guide.pdf`
+Reports, from first to last:
+
+| Document | Content |
+|----------|---------|
+| [final_report.md](docs/final_report.md) | The whole project on one page - start here |
+| [docs/business/](docs/business/) | Stage 01: problem, stakeholders, KPIs, data requirements, risks, plan |
+| [data_understanding_report.md](docs/data_understanding_report.md) | Stage 03: profiling findings and data quality decisions |
+| [eda_report.md](docs/eda_report.md) | Stage 05: six questions, answers and feature decisions |
+| [modeling_report.md](docs/modeling_report.md) | Stage 07: models, validation results and selection |
+| [evaluation_report.md](docs/evaluation_report.md) | Stage 08: test results, errors, drivers, drift |
+| [deployment_report.md](docs/deployment_report.md) | Stage 09: quote service, API, app, speed |
+| [CHANGELOG.md](CHANGELOG.md) | Version history |
 
 ## 📜 License and author
 

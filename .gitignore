@@ -33,3 +33,6 @@ logs/*
 .idea/
 Thumbs.db
 desktop.ini
+
+# ---- Personal step-by-step guides (kept locally, not published) ----
+docs/guides/*.pdf

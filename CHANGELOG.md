@@ -27,7 +27,7 @@ quote service.
   (`/quote`, `/health`, `/model-info`); Streamlit demo app with a map.
 - **Monitoring:** 16 monthly checks (input drift PSI, accuracy, price-range coverage,
   no-quote share) with a retrain rule.
-- **Documentation:** final report, 6 stage reports, 11 step-by-step PDF guides.
+- **Documentation:** final report and 6 stage reports.
 - **Quality:** 290 automated tests, including leakage guards and a training/serving parity test.
 
 [1.0.0]: https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/releases/tag/v1.0.0
