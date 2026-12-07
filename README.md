@@ -13,7 +13,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
 [![tests](https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/actions/workflows/tests.yml/badge.svg)](https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/actions/workflows/tests.yml)
-![Tests](https://img.shields.io/badge/test%20suite-296%20tests-2BB673?style=flat-square)
+![Tests](https://img.shields.io/badge/test%20suite-297%20tests-2BB673?style=flat-square)
 ![Stages](https://img.shields.io/badge/stages-11%2F11%20done-257DE0?style=flat-square)
 ![Targets](https://img.shields.io/badge/business%20targets-7%2F7%20met-F47230?style=flat-square)
 ![Latency](https://img.shields.io/badge/latency-p95%2029%20ms-8B5CF6?style=flat-square)
@@ -21,9 +21,12 @@
 [![Release](https://img.shields.io/badge/release-v1.1.0-0F1B2D?style=flat-square)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-FFC107?style=flat-square)](LICENSE)
 
+[![Live demo](https://img.shields.io/badge/%F0%9F%9A%80%20LIVE%20DEMO-Open%20the%20dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://nyc-taxi-fare-prediction-etzoqcgflhbby65m7fzmce.streamlit.app)
+
 [**Final report**](docs/final_report.md) ·
 [Results](#-results-at-a-glance) ·
 [Pipeline](#-pipeline) ·
+[Live demo](#-live-demo) ·
 [Visual tour](#-visual-tour) ·
 [Quick start](#-quick-start) ·
 [Stage details](#-stage-by-stage-details) ·
@@ -112,7 +115,7 @@ flowchart LR
 | 💲 **Price ranges** | Every quote comes with a range from validation-week errors (about 80% of fares fall inside). |
 | 📡 **Monitoring** | Input drift (PSI), accuracy and range checks with a clear retrain rule. |
 | 🧾 **Traceable** | Every plan is fixed in `config.yaml` before the results; every change is recorded with its reason. |
-| ✅ **Tested** | 296 automated tests; a written report for every major stage. |
+| ✅ **Tested** | 297 automated tests; a written report for every major stage. |
 
 ## 🧰 Tech stack
 
@@ -125,6 +128,13 @@ flowchart LR
 | Reporting | matplotlib, reportlab (step-by-step PDF guides, kept locally) |
 | Environment | conda (`environment.yml`) or pip (`requirements.txt`), Windows / PowerShell |
 | CI | GitHub Actions - the test suite runs on every push |
+
+## 🚀 Live demo
+
+**Try it now: [nyc-taxi-fare-prediction-etzoqcgflhbby65m7fzmce.streamlit.app](https://nyc-taxi-fare-prediction-etzoqcgflhbby65m7fzmce.streamlit.app)** - plan a trip and get the upfront
+fare, its price range, a 3D trip map, the fare at every hour of the day, a week × hour price
+heatmap and the model's test results. (Free hosting: if the app is asleep, click *wake up* and
+wait about a minute.)
 
 ## 🚦 Quick start
 
@@ -142,7 +152,7 @@ conda activate .\ds_env
 
 uvicorn app.api:app --host 127.0.0.1 --port 8000    # API → http://127.0.0.1:8000/docs
 streamlit run app\streamlit_app.py                  # demo app → http://localhost:8501
-python -m pytest tests                              # 296 tests
+python -m pytest tests                              # 297 tests
 ```
 
 Example request:
