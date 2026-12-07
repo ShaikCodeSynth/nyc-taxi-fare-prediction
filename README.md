@@ -530,7 +530,7 @@ Reports, from first to last:
 Released under the [MIT License](LICENSE) - free to use, change and share with attribution.
 Version history: [CHANGELOG.md](CHANGELOG.md).
 
-**Basha Shaik** · [GitHub @ShaikCodeSynth](https://github.com/ShaikCodeSynth)
+**Shaik Basha** · [GitHub @ShaikCodeSynth](https://github.com/ShaikCodeSynth)
 
 Data: [NYC Taxi & Limousine Commission trip records](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
 (public data; not included in this repository).
