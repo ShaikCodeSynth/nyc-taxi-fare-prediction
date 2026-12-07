@@ -4,6 +4,22 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-07
+
+Live demo release.
+
+### Added
+- The demo app can run on a fresh server (Streamlit Community Cloud): the model file is
+  attached to this release (`lightgbm_huber.txt.xz`, 64.9 MB) and downloaded once on the
+  first start, refused unless its SHA-256 matches (`serving/model_store.py`, 6 unit tests).
+- Streamlit theme in the project colours (`.streamlit/config.toml`).
+- GitHub Actions CI, a 2,000-trip data sample, a visual tour and a request-flow diagram
+  in the README; pinned `requirements.txt`.
+
+### Changed
+- Integration tests skip cleanly on a fresh clone without the data or model files.
+- The step-by-step PDF guides are no longer published (personal notes).
+
 ## [1.0.0] - 2026-12-07
 
 First complete release: all 11 stages (00-10) of the project, from raw data to a monitored
@@ -30,4 +46,5 @@ quote service.
 - **Documentation:** final report and 6 stage reports.
 - **Quality:** 290 automated tests, including leakage guards and a training/serving parity test.
 
+[1.1.0]: https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/releases/tag/v1.1.0
 [1.0.0]: https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/releases/tag/v1.0.0

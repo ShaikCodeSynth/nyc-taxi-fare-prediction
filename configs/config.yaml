@@ -404,6 +404,13 @@ deployment:
   api:
     host: "127.0.0.1"
     port: 8000
+  # Live demo: the model file (235 MB) is too large for git. A fresh server (Streamlit Cloud)
+  # downloads it once from the GitHub release, xz-compressed (64.9 MB), refuses it unless the
+  # SHA-256 matches, and unpacks it (serving/model_store.py). Unpacked SHA-256:
+  # e7b15446af2b1487af95887a06df9de0b0c79d20004e244db53c175b827797fa
+  model_download:
+    url: "https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/releases/download/v1.1.0/lightgbm_huber.txt.xz"
+    sha256: "0900b1fbb7e0b075a70a098eb236a6512a7833559324e1292b72ea9207f615a3"
 
 # ------------------------------------------------------------
 # Stage 10 - Monitoring plan (fixed BEFORE any monitoring number is seen)

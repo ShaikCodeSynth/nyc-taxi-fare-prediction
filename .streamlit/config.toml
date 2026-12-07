@@ -1,0 +1,10 @@
+# Streamlit theme for the demo app (project palette: blue #257de0, orange #f47230)
+[theme]
+base = "light"
+primaryColor = "#257de0"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f5fc"
+textColor = "#0f1b2d"
+
+[browser]
+gatherUsageStats = false

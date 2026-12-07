@@ -41,7 +41,7 @@ STATUS_TEXT = {"ok": "Quote", "wide_range": "Quote - wider price range",
                "no_quote": "No quote", "refused": "Refused"}
 
 
-@st.cache_resource(show_spinner="Loading the model ...")
+@st.cache_resource(show_spinner="Loading the model (on a fresh server the first start downloads it: about 1 minute) ...")
 def get_service() -> QuoteService:
     return QuoteService(load_config())             # loaded once per server, shared by sessions
 

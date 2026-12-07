@@ -69,6 +69,8 @@ class QuoteService:
         self._select = ", ".join(feature_select_list(cfg["features"], cfg["eda"]["airports"]))
         if predict is None:
             from nyc_taxi_fare.evaluation.scoring import load_models    # loads the 235 MB model
+            from nyc_taxi_fare.serving.model_store import ensure_model
+            ensure_model(cfg)                          # fresh machine: fetch it from the release
             model_name, predict = load_models(cfg)["selected"]
         self.predict = predict
         self.model_name = model_name

@@ -176,6 +176,6 @@ reference now uses all trips.
 - **Plans fixed before results**: targets, questions, features, model plan, evaluation and
   monitoring were written into `configs/config.yaml` before the numbers were seen; every later
   change is recorded there with its reason.
-- **Tested:** 290 automated tests, including leakage guards, the score-once guard, the
+- **Tested:** 296 automated tests, including leakage guards, the score-once guard, the
   training/serving parity test and checks that every report table agrees with its source.
 - **Tools:** Python, DuckDB, LightGBM, FastAPI, Streamlit, pytest.
