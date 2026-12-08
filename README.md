@@ -13,7 +13,7 @@
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.67-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)
 
 [![tests](https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/actions/workflows/tests.yml/badge.svg)](https://github.com/ShaikCodeSynth/nyc-taxi-fare-prediction/actions/workflows/tests.yml)
-![Tests](https://img.shields.io/badge/test%20suite-297%20tests-2BB673?style=flat-square)
+![Tests](https://img.shields.io/badge/test%20suite-328%20tests-2BB673?style=flat-square)
 ![Stages](https://img.shields.io/badge/stages-11%2F11%20done-257DE0?style=flat-square)
 ![Targets](https://img.shields.io/badge/business%20targets-7%2F7%20met-F47230?style=flat-square)
 ![Latency](https://img.shields.io/badge/latency-p95%2029%20ms-8B5CF6?style=flat-square)
@@ -24,12 +24,15 @@
 [![Live demo](https://img.shields.io/badge/%F0%9F%9A%80%20LIVE%20DEMO-Open%20the%20dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://nyc-taxi-fare-prediction-etzoqcgflhbby65m7fzmce.streamlit.app)
 
 [**Final report**](docs/final_report.md) ·
+[**Model card**](docs/model_card.md) ·
+[**Design decisions**](docs/adr/README.md) ·
 [Results](#-results-at-a-glance) ·
 [Pipeline](#-pipeline) ·
 [Live demo](#-live-demo) ·
 [Visual tour](#-visual-tour) ·
 [Quick start](#-quick-start) ·
 [Stage details](#-stage-by-stage-details) ·
+[Engineering docs](#-engineering-docs) ·
 [Reports](#-documentation)
 
 </div>
@@ -115,7 +118,8 @@ flowchart LR
 | 💲 **Price ranges** | Every quote comes with a range from validation-week errors (about 80% of fares fall inside). |
 | 📡 **Monitoring** | Input drift (PSI), accuracy and range checks with a clear retrain rule. |
 | 🧾 **Traceable** | Every plan is fixed in `config.yaml` before the results; every change is recorded with its reason. |
-| ✅ **Tested** | 297 automated tests; a written report for every major stage. |
+| ✅ **Tested** | 328 automated tests; a written report for every major stage. |
+| 🏛️ **Engineered like production** | Model card, 9 architecture decision records, system design, business case and a staged rollout plan with rollback. |
 
 ## 🧰 Tech stack
 
@@ -152,7 +156,7 @@ conda activate .\ds_env
 
 uvicorn app.api:app --host 127.0.0.1 --port 8000    # API → http://127.0.0.1:8000/docs
 streamlit run app\streamlit_app.py                  # demo app → http://localhost:8501
-python -m pytest tests                              # 297 tests
+python -m pytest tests                              # 328 tests
 ```
 
 Example request:
@@ -520,6 +524,21 @@ python scripts\run_stage_10_monitoring.py
 
 > Note: the environment uses only the `defaults` conda channel
 > (conda-forge DLLs are blocked by Windows Smart App Control on this machine).
+
+## 🧭 Engineering docs
+
+What a reviewer, a hiring manager or a sponsor would ask before trusting the model in production:
+
+| Document | Answers |
+|----------|---------|
+| 🪪 [Model card](docs/model_card.md) | What the model is for, what it must not be used for, how it performs per group, fairness and caveats |
+| 📐 [Architecture decision records](docs/adr/README.md) | Why a time split, DuckDB, booking-time features only, Huber loss, price ranges, limits, one feature recipe, checksummed releases - with the options rejected |
+| 🏗️ [System design](docs/system_design.md) | Offline and online architecture, request path, model lifecycle, failure modes, demo vs production |
+| 💰 [Business impact and cost](docs/business_impact.md) | 1.74M fewer wrong quotes a month vs a simple rule; what that is worth; what it costs to run |
+| 🚦 [Rollout plan](docs/rollout_plan.md) | Retrain → shadow → A/B test with guardrails → ramp, with a kill switch and owners |
+
+Every number in these pages comes from a committed result table, and `tests/unit/test_docs.py`
+fails if a headline number or a link goes out of date.
 
 ## 📄 Documentation
 Reports, from first to last:

@@ -4,6 +4,24 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+Senior engineering documentation.
+
+### Added
+- Model card (`docs/model_card.md`): intended and out-of-scope uses, per-group performance,
+  explanations, fairness notes and caveats.
+- Nine architecture decision records (`docs/adr/`): each decision with its context, the options
+  rejected and the consequences.
+- System design (`docs/system_design.md`), business impact and cost
+  (`docs/business_impact.md`) and a staged rollout plan with guardrails and rollback
+  (`docs/rollout_plan.md`).
+- `tests/unit/test_docs.py` (31 tests): every relative link resolves, every ADR is indexed and
+  complete, and the headline numbers match the committed result tables.
+
+### Changed
+- Dashboard: the price range is a clean card zoomed to the quote; labels no longer overlap.
+
 ## [1.1.0] - 2026-12-07
 
 Live demo release.
